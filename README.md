@@ -4,9 +4,11 @@ Aplikacja na Androida dla kierowców: statusy pracy (jazda, pauza, załadunek, r
 
 ## Pobierz aplikację
 
-👉 **[Pobierz najnowszą wersję (APK)](../../releases/latest)**
+👉 **[Pobierz aplikację SF Kierowca (APK)](https://github.com/konradsensor2-afk/kierowca-FLOTAz/raw/main/pobierz/SF_Kierowca.apk)**
 
-1. Otwórz link w telefonie i kliknij plik `SF_Kierowca_….apk`.
+Wersja 2.0 · Android 7 lub nowszy
+
+1. Otwórz link w telefonie – plik pobierze się sam.
 2. Zezwól na instalację z nieznanych źródeł.
 3. Uruchom aplikację, wklej kod firmy (`SFK2-…`) od spedytora i kliknij „Utwórz konto”.
 4. Poczekaj, aż spedytor przyjmie konto w programie Spedycja Flota.
@@ -19,9 +21,9 @@ Aplikacja na Androida dla kierowców: statusy pracy (jazda, pauza, załadunek, r
 | `aplikacja/capacitor.config.json` | ustawienia pakietu Android (Capacitor) |
 | `panel` | panel spedytora jako osobna strona |
 | `supabase` | skrypt bazy – uruchom raz w Supabase → SQL Editor |
+| `pobierz` | plik instalacyjny aplikacji (APK) |
 
 ## Dla właściciela
 
-- Plik APK wystawiasz w **Releases**, nie w kodzie repozytorium.
+- Nowa wersja aplikacji = podmiana pliku `pobierz/SF_Kierowca.apk` – link dla kierowców się nie zmienia.
 - Klucz do podpisywania (`.p12`) **nigdy** nie trafia na GitHub – jest zablokowany w `.gitignore`.
-- Nowa wersja = nowy release (`v2.1`, `v2.2`…). Link `releases/latest` zawsze prowadzi do najnowszej.
