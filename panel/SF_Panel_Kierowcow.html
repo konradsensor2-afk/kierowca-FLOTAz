@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spedycja Flota – Panel kierowców</title>
+<style>
+:root{--bg:#0b1220;--side:#0f1829;--card:#131d31;--card2:#1a2640;--line:rgba(255,255,255,.08);--ink:#eef2ff;--mut:#8f9bb5;--red:#d7191f;--ok:#16a34a;--warn:#f59e0b;--blue:#2563eb}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;background:#0d1628;border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin:3px 0 10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+label{font-size:12px;color:var(--mut)}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:9px 14px;font-weight:600}
+a.btn{color:inherit;text-decoration:none;display:inline-block}.btn:hover{filter:brightness(1.15)}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.green{background:#15803d;border-color:#15803d;color:#fff}.btn.sm{padding:5px 10px;font-size:12px}
+.mut{color:var(--mut)}.hide{display:none!important}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--red);display:grid;place-items:center;flex:none}
+/* logowanie */
+.login{max-width:420px;margin:8vh auto;padding:0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 12px}
+.tabs{display:flex;background:var(--card2);border-radius:11px;padding:4px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font-weight:700;color:var(--mut)}.tabs button.on{background:var(--red);color:#fff}
+/* układ */
+.app{display:grid;grid-template-columns:290px 1fr;grid-template-rows:58px 1fr;height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--side)}
+header h1{font-size:16px;margin:0}nav{display:flex;gap:4px;margin-left:18px;flex-wrap:wrap}
+nav button{border:0;background:none;color:var(--mut);padding:8px 12px;border-radius:9px;font-weight:700;position:relative}nav button.on{background:var(--card2);color:var(--ink)}
+.cnt{background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-left:4px}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px}
+aside{background:var(--side);border-right:1px solid var(--line);overflow-y:auto;padding:12px}
+.drv{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.drv:hover{background:var(--card)}.drv.on{background:var(--card2);border-color:var(--red)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#334155;flex:none;position:relative}
+.av i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--side);background:#64748b}
+.av i.on{background:var(--ok)}.av i.mid{background:var(--warn)}
+.drv b{display:block;font-size:14px}.drv small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{overflow:auto;padding:16px;position:relative}
+#mapa{height:calc(100vh - 150px);border-radius:14px;background:var(--card);display:grid;place-items:center;color:var(--mut)}
+.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}.bar>div{min-width:150px}.bar input,.bar select{margin:2px 0 0}
+.chat{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 210px);overflow-y:auto;padding:6px}
+.bub{max-width:62%;padding:9px 13px;border-radius:16px;background:var(--card2);align-self:flex-start;white-space:pre-wrap;word-wrap:break-word}
+.bub.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}.bub.them{border-bottom-left-radius:4px}
+.bub .tm{font-size:11px;opacity:.7;text-align:right;margin-top:3px}.bub img{display:block;max-width:320px;max-height:320px;border-radius:10px;margin:3px 0;cursor:zoom-in;background:#0003;min-height:60px}
+.bub .rd{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.85}
+.comp{display:flex;gap:8px;margin-top:10px}.comp input{margin:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.ph img{width:100%;height:170px;object-fit:cover;display:block;cursor:zoom-in;background:#0003}.ph div{padding:8px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.05em;background:var(--card2)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:800}.p-ok{background:#14532d;color:#bbf7d0}.p-czeka{background:#78350f;color:#fde68a}.p-blokada{background:#7f1d1d;color:#fecaca}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+.kod{font-family:Consolas,monospace;font-size:12px;word-break:break-all;background:#0d1628;border:1px dashed var(--ok);border-radius:10px;padding:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:10px;transition:.25s;z-index:999}.toast.on{transform:translateX(-50%) translateY(0)}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.stats{display:flex;gap:22px;margin:10px 0}.stats b{font-size:20px;display:block}
+.leaflet-popup-content{color:#0f172a}
+@media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}aside{max-height:30vh}header{flex-wrap:wrap;height:auto;padding:8px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+<script>
+"use strict";
+/* ---------- Supabase (bez bibliotek – czyste zapytania) ---------- */
+function plBlad(m){m=String(m||'');const T=[[/Invalid login credentials/i,'Zły login lub hasło'],[/Email not confirmed/i,'Konto niepotwierdzone – w Supabase wyłącz „Confirm email” (Authentication → Sign In / Providers → Email)'],
+ [/already registered|already exists/i,'Taki login / e-mail już istnieje'],[/Password should be at least/i,'Hasło musi mieć co najmniej 6 znaków'],[/Invalid API key|No API key|apikey/i,'Zły klucz Supabase'],
+ [/row-level security|permission denied/i,'Brak uprawnień – konto nie jest jeszcze przyjęte'],[/does not exist|Could not find the table|schema cache/i,'Brak tabel – uruchom plik SQL w Supabase'],
+ [/Signups not allowed|signup is disabled/i,'W Supabase wyłączona jest rejestracja (Allow new users to sign up)'],[/rate limit|too many/i,'Za dużo prób – odczekaj chwilę'],[/invalid.*email|email.*invalid/i,'Niepoprawny login / e-mail']];
+ for(const[r,p]of T)if(r.test(m))return p;return m}
+const SB={u:'',k:'',ses:null,onSes:null,
+ async fx(path,o){let r;const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+  try{r=await fetch(this.u.replace(/\/+$/,'')+path,{method:o.method||'GET',headers:o.headers||{},body:o.body,signal:c.signal})}catch(e){const x=new Error('offline');x.offline=1;throw x}finally{clearTimeout(tm)}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=null}
+  if(!r.ok){const m=(j&&(j.msg||j.message||j.error_description||j.error))||('Błąd serwera '+r.status);const x=new Error(plBlad(m));x.status=r.status;if(r.status===401&&o.tok)x.sesja=1;throw x}
+  return j},
+ async tok(){if(!this.ses)return null;
+  if(!this.ses.expires_at||this.ses.expires_at*1000-90000<Date.now()){
+   try{const s=await this.fx('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:this.k,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:this.ses.refresh_token})});
+    if(!s.expires_at)s.expires_at=Math.floor(Date.now()/1000)+(s.expires_in||3600);this.ses=s;if(this.onSes)this.onSes(s)}
+   catch(e){if(e.offline)throw e;e.sesja=1;throw e}}
+  return this.ses.access_token},
+ async req(path,o={}){const h=Object.assign({apikey:this.k},o.headers||{});if(o.auth!==false){const t=await this.tok();if(t)h.Authorization='Bearer '+t}
+  let body=o.body;if(body!==undefined&&!o.raw){h['Content-Type']='application/json';body=JSON.stringify(body)}
+  return this.fx(path,{method:o.method,headers:h,body,tok:o.auth!==false})},
+ get(q){return this.req('/rest/v1/'+q)},
+ ins(t,rows,ret){return this.req('/rest/v1/'+t,{method:'POST',body:rows,headers:{Prefer:ret?'return=representation':'return=minimal'}})},
+ upd(t,q,body){return this.req('/rest/v1/'+t+'?'+q,{method:'PATCH',body,headers:{Prefer:'return=minimal'}})},
+ del(t,q){return this.req('/rest/v1/'+t+'?'+q,{method:'DELETE',headers:{Prefer:'return=minimal'}})},
+ async login(email,password){const s=await this.fx('/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:this.k,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  if(!s.expires_at)s.expires_at=Math.floor(Date.now()/1000)+(s.expires_in||3600);this.ses=s;if(this.onSes)this.onSes(s);return s},
+ signup(email,password,data){return this.fx('/auth/v1/signup',{method:'POST',headers:{apikey:this.k,'Content-Type':'application/json'},body:JSON.stringify({email,password,data})})},
+ async logout(){try{if(this.ses)await this.req('/auth/v1/logout',{method:'POST'})}catch(e){}this.ses=null},
+ async upload(path,blob){return this.req('/storage/v1/object/zdjecia/'+path,{method:'POST',body:blob,raw:true,headers:{'Content-Type':blob.type||'image/jpeg','x-upsert':'false'}})},
+ async sign(paths){if(!paths.length)return{};const r=await this.req('/storage/v1/object/sign/zdjecia',{method:'POST',body:{expiresIn:3600,paths}});const m={};
+  (r||[]).forEach(x=>{const s=x.signedURL||x.signedUrl;if(s)m[x.path]=/^https?:/.test(s)?s:this.u.replace(/\/+$/,'')+'/storage/v1'+(s.startsWith('/')?'':'/')+s});return m}
+};
+/* zdjęcie → mniejszy JPEG (max 1600 px) */
+function zmniejsz(file,max=1600,q=.8){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):bad(new Error('Nie udało się odczytać zdjęcia')),'image/jpeg',q)};
+ im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error('Nie udało się odczytać zdjęcia'))};im.src=u})}
+const dystans=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function ladujLeaflet(){if(window.L)return Promise.resolve(window.L);if(window._llp)return window._llp;
+ window._llp=new Promise((ok,bad)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>ok(window.L);s.onerror=()=>{window._llp=null;bad(new Error('Brak mapy (internet?)'))};document.head.appendChild(s)});
+ return window._llp}
+function warstwaMapy(L){return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LSg=(k,d)=>{try{const v=localStorage.getItem('sfp:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem('sfp:'+k,JSON.stringify(v))}catch(e){}};
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function dzwiek(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.25);o.start();o.stop(a.currentTime+.26)}catch(e){}}
+/* ---------- konfiguracja (Twoja baza Supabase) ---------- */
+const DOMYSLNE={u:'https://kssagkxicloqifejauvf.supabase.co',k:'sb_publishable_olZp57eNCOWRu1MyXLu5HQ_An8_eFBH'};
+const CFG=Object.assign({u:(window.SF_SB&&window.SF_SB.url)||DOMYSLNE.u,k:(window.SF_SB&&window.SF_SB.key)||DOMYSLNE.k,firma:'',tel:''},LSg('cfg',{}));
+SB.u=CFG.u;SB.k=CFG.k;SB.ses=LSg('ses',null);SB.onSes=s=>LSs('ses',s);
+const ST={jazda:['🚛','Jazda','#2563eb'],mlotki:['⚒️','Inna praca','#9333ea'],dyspo:['⏳','Dyspozycja','#64748b'],pauza:['☕','Pauza','#d97706'],odpoczynek:['🛏️','Odpoczynek','#0284c7'],nazal:['📥','Na załadunku','#0d9488'],
+ zaladowany:['✅','Załadowany','#16a34a'],naroz:['📤','Na rozładunku','#0d9488'],rozladowany:['🏁','Rozładowany','#15803d'],tankowanie:['⛽','Tankowanie','#0891b2'],problem:['⚠️','Problem','#dc2626'],koniec:['🏠','Koniec pracy','#475569']};
+const ZST={2:'Potwierdzone',3:'W trasie',4:'Rozładowane'};
+let ME=null,K=[],SEL=LSg('sel',null),TAB=LSg('tab','mapa'),UNREAD={},CHAT=[],FOTO={},MAP=null,MARK={},ROUTE=null,ROUTEDAY='',busy=false;
+const kier=id=>K.find(k=>k.id===id)||{};
+const ini=n=>String(n||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const ile=ts=>{if(!ts)return'—';const m=Math.round((Date.now()-Date.parse(ts))/60000);return m<1?'teraz':m<60?m+' min temu':m<1440?Math.floor(m/60)+' h temu':Math.floor(m/1440)+' dni temu'};
+const kropka=k=>{const t=Math.max(Date.parse(k.poz_t||0)||0,Date.parse(k.status_t||0)||0);const m=(Date.now()-t)/60000;return m<10?'on':m<120?'mid':''};
+const dzienISO=d=>{const x=new Date(d+'T00:00:00');return[x.toISOString(),new Date(x.getTime()+864e5).toISOString()]};
+const dzis=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* ---------- logowanie ---------- */
+function ekranLogowania(msg){const reg=LSg('reg',false);
+ $('#root').innerHTML=`<div class="login"><div style="display:flex;gap:12px;align-items:center;margin-bottom:18px"><div class="logo">${TRUCK}</div><div><h1 style="margin:0;font-size:20px">Spedycja Flota</h1><div class="mut">Panel kierowców – czat, zdjęcia, mapa</div></div></div>
+ <div class="card"><div class="tabs"><button class="${reg?'':'on'}" data-t="0">Zaloguj</button><button class="${reg?'on':''}" data-t="1">Utwórz konto spedytora</button></div>
+  <div ${reg?'hidden':''}><label>E-mail</label><input id="le" type="email" autocomplete="username" value="${esc(LSg('mail',''))}"><label>Hasło</label><input id="lh" type="password" autocomplete="current-password"><button class="btn red" style="width:100%" id="lok">Zaloguj</button></div>
+  <div ${reg?'':'hidden'}><label>Imię i nazwisko</label><input id="ri"><label>E-mail</label><input id="re" type="email"><label>Hasło (min. 6 znaków)</label><input id="rh" type="password" autocomplete="new-password">
+   <div class="mut" style="margin-bottom:10px;font-size:12px">Pierwsze konto spedytora dostaje dostęp od razu. Kolejne musi przyjąć pierwszy spedytor.</div><button class="btn red" style="width:100%" id="rok">Utwórz konto</button></div>
+  <div id="lerr" style="color:#f87171;margin-top:10px">${esc(msg||'')}</div></div>
+ <details class="card"><summary class="mut" style="cursor:pointer">⚙️ Połączenie z Supabase</summary><br><label>Project URL</label><input id="cu" value="${esc(CFG.u)}"><label>Publishable key (anon)</label><input id="ck" value="${esc(CFG.k)}"><button class="btn" id="csave">Zapisz połączenie</button></details></div>`;
+ $$('[data-t]').forEach(b=>b.onclick=()=>{LSs('reg',b.dataset.t==='1');ekranLogowania()});
+ const err=m=>$('#lerr').textContent=m;
+ $('#csave').onclick=()=>{CFG.u=$('#cu').value.trim();CFG.k=$('#ck').value.trim();SB.u=CFG.u;SB.k=CFG.k;LSs('cfg',CFG);toast('✔ Zapisano połączenie')};
+ $('#lok').onclick=async()=>{const e=$('#le').value.trim().toLowerCase(),h=$('#lh').value;if(!e||!h)return err('Wpisz e-mail i hasło');err('⏳ Loguję…');
+  try{await SB.login(e,h);LSs('mail',e);start()}catch(x){err(x.offline?'Brak połączenia z Supabase – sprawdź internet i adres':x.message)}};
+ $('#lh').onkeydown=e=>{if(e.key==='Enter')$('#lok').click()};
+ $('#rok').onclick=async()=>{const i=$('#ri').value.trim(),e=$('#re').value.trim().toLowerCase(),h=$('#rh').value;if(i.length<3)return err('Wpisz imię i nazwisko');if(!/^\S+@\S+\.\S+$/.test(e))return err('Wpisz poprawny e-mail');if(h.length<6)return err('Hasło min. 6 znaków');
+  err('⏳ Zakładam konto…');try{await SB.signup(e,h,{rola:'spedytor',login:e,imie:i});await SB.login(e,h);LSs('mail',e);LSs('reg',false);start()}catch(x){err(x.offline?'Brak połączenia z Supabase':x.message)}}}
+async function start(){if(!SB.ses)return ekranLogowania();
+ try{const r=await SB.get('profile?select=*&id=eq.'+SB.ses.user.id);ME=r&&r[0];
+  if(!ME)return wyloguj('Brak profilu. Uruchom plik 1_Supabase_baza.sql w Supabase (SQL Editor) i załóż konto jeszcze raz.');
+  if(ME.rola!=='spedytor')return wyloguj('To konto kierowcy – kierowca loguje się w aplikacji SF Kierowca.');
+  if(ME.stan!=='ok')return wyloguj('Konto spedytora czeka na akceptację przez głównego spedytora.');
+  uklad();await odswiez();petla()}
+ catch(x){if(x.sesja)return wyloguj('Zaloguj się ponownie');ekranLogowania(x.offline?'Brak połączenia z Supabase':x.message)}}
+async function wyloguj(msg){await SB.logout();LSs('ses',null);ME=null;MAP=null;ekranLogowania(msg)}
+/* ---------- układ ---------- */
+const TRUCK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h11v9"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
+const TABS=[['mapa','🗺️ Mapa'],['czat','💬 Czat'],['zdjecia','📷 Zdjęcia'],['zlecenia','📦 Zlecenia'],['kierowcy','👥 Kierowcy'],['kod','🔑 Kod dla kierowcy']];
+function uklad(){$('#root').innerHTML=`<div class="app"><header><div class="logo">${TRUCK}</div><div><h1>Spedycja Flota</h1><div class="mut" style="font-size:12px">Panel kierowców</div></div>
+ <nav>${TABS.map(([k,n])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${n}<span class="cnt hide" id="c_${k}"></span></button>`).join('')}</nav>
+ <div class="who"><span class="mut">${esc(ME.imie||ME.login)}</span><button class="btn sm" id="out">Wyloguj</button></div></header>
+ <aside><input id="szukaj" placeholder="🔍 Szukaj kierowcy…" style="margin-top:0"><div id="lista"></div></aside><main id="main"></main></div>`;
+ $$('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;LSs('tab',TAB);$$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));widok()});
+ $('#out').onclick=()=>{if(confirm('Wylogować?'))wyloguj()};$('#szukaj').oninput=lista;widok()}
+function lista(){const q=($('#szukaj')||{}).value||'';const L=K.filter(k=>k.rola==='kierowca'&&k.stan!=='blokada'&&(!q||(k.imie+' '+k.login+' '+(k.pojazd||'')).toLowerCase().includes(q.toLowerCase())))
+  .sort((a,b)=>(UNREAD[b.id]||0)-(UNREAD[a.id]||0)||(a.stan==='czeka')-(b.stan==='czeka')||String(a.imie).localeCompare(String(b.imie)));
+ $('#lista').innerHTML=L.length?L.map(k=>{const s=ST[k.status];return`<div class="drv ${SEL===k.id?'on':''}" data-k="${k.id}"><div class="av">${esc(ini(k.imie||k.login))}<i class="${kropka(k)}"></i></div>
+  <div style="min-width:0;flex:1"><b>${esc(k.imie||k.login)} ${k.stan==='czeka'?'<span class="pill p-czeka">nowy</span>':''}</b><small>${esc(k.pojazd||'bez auta')} · ${s?s[0]+' '+s[1]:'—'}</small><small>${ile(k.poz_t||k.status_t)}</small></div>
+  ${UNREAD[k.id]?`<span class="cnt">${UNREAD[k.id]}</span>`:''}</div>`}).join(''):`<div class="empty">Brak kierowców.<br><br>Wyślij kierowcy kod z zakładki 🔑</div>`;
+ $$('.drv').forEach(d=>d.onclick=()=>{SEL=d.dataset.k;LSs('sel',SEL);lista();if(TAB==='mapa'){pokazNaMapie(SEL)}else widok()})}
+/* ---------- dane ---------- */
+async function odswiez(){if(busy)return;busy=true;try{
+ K=await SB.get('profile?select=*&order=imie.asc')||[];
+ const N=await SB.get('wiadomosci?select=kierowca,od&czyt=eq.false&limit=1000')||[];const st=Object.values(UNREAD).reduce((a,b)=>a+b,0);UNREAD={};N.forEach(m=>{if(m.od===m.kierowca)UNREAD[m.kierowca]=(UNREAD[m.kierowca]||0)+1});
+ const suma=Object.values(UNREAD).reduce((a,b)=>a+b,0);if(suma>st){dzwiek();toast('💬 Nowa wiadomość od kierowcy')}
+ znaczek();const nw=K.filter(k=>k.stan==='czeka').length,ck=$('#c_kierowcy');if(ck){ck.textContent=nw;ck.classList.toggle('hide',!nw)}
+ document.title=(suma?'('+suma+') ':'')+'Spedycja Flota – Panel kierowców';lista();
+ if(TAB==='mapa')mapaMarkery();if(TAB==='czat'&&SEL)await czatLaduj();if(TAB==='kierowcy'&&$('#main'))wKierowcy($('#main'))}
+ catch(x){if(x.sesja)wyloguj('Sesja wygasła – zaloguj się ponownie');else if(x.offline)toast('⚠️ Brak połączenia z Supabase')}finally{busy=false}}
+function znaczek(){const suma=Object.values(UNREAD).reduce((a,b)=>a+b,0);const c=$('#c_czat');if(c){c.textContent=suma;c.classList.toggle('hide',!suma)}document.title=(suma?'('+suma+') ':'')+'Spedycja Flota – Panel kierowców'}
+function petla(){clearInterval(petla.t);petla.t=setInterval(()=>{if(ME&&!document.hidden)odswiez()},TAB==='czat'?5000:10000)}
+async function podpisz(paths){const bez=[...new Set(paths.filter(p=>p&&!FOTO[p]))];if(bez.length){try{Object.assign(FOTO,await SB.sign(bez))}catch(e){}}
+ $$('img[data-p]').forEach(i=>{const u=FOTO[i.dataset.p];if(u&&i.src!==u)i.src=u;i.onclick=()=>u&&window.open(u,'_blank')})}
+/* ---------- widoki ---------- */
+function widok(){petla();const m=$('#main');if(TAB!=='mapa'){MAP=null;MARK={};ROUTE=null}
+ ({mapa:wMapa,czat:wCzat,zdjecia:wZdjecia,zlecenia:wZlecenia,kierowcy:wKierowcy,kod:wKod}[TAB]||wMapa)(m)}
+/* mapa */
+function wMapa(m){m.innerHTML=`<div class="bar"><div><label>Trasa kierowcy</label><select id="mk"><option value="">— wybierz —</option>${K.filter(k=>k.rola==='kierowca').map(k=>`<option value="${k.id}" ${SEL===k.id?'selected':''}>${esc(k.imie||k.login)}</option>`).join('')}</select></div>
+ <div><label>Dzień</label><input type="date" id="md" value="${ROUTEDAY||dzis()}"></div><button class="btn red" id="mt">Pokaż trasę</button><button class="btn" id="mall">Wszyscy kierowcy</button><div class="stats" id="mstat"></div></div><div id="mapa">⏳ Ładuję mapę…</div>`;
+ $('#mt').onclick=()=>{SEL=$('#mk').value;LSs('sel',SEL);ROUTEDAY=$('#md').value;lista();trasaPokaz()};$('#mall').onclick=()=>{if(ROUTE){MAP.removeLayer(ROUTE);ROUTE=null}$('#mstat').innerHTML='';dopasuj()};
+ ladujLeaflet().then(L=>{const el=$('#mapa');if(!el)return;el.innerHTML='';el.style.display='block';MAP=L.map(el).setView([51.9,19.1],6);warstwaMapy(L).addTo(MAP);MARK={};mapaMarkery();dopasuj();if(SEL&&ROUTEDAY)trasaPokaz()})
+  .catch(()=>{$('#mapa').innerHTML='🗺️ Mapa potrzebuje internetu (biblioteka Leaflet).'})}
+function ikonka(k){const s=ST[k.status]||['🚚','',' #475569'];return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:`<div style="width:34px;height:34px;border-radius:50%;background:${s[2]};border:3px solid #fff;display:grid;place-items:center;font-size:16px;box-shadow:0 2px 8px #0008;opacity:${kropka(k)?1:.55}">${s[0]}</div>`})}
+function mapaMarkery(){if(!MAP||!window.L)return;K.filter(k=>k.rola==='kierowca'&&k.lat!=null&&k.stan==='ok').forEach(k=>{const s=ST[k.status];
+ const html=`<b>${esc(k.imie||k.login)}</b><br>${esc(k.pojazd||'')}<br>${s?s[0]+' '+s[1]:'—'} · ${k.spd!=null?Math.round(k.spd)+' km/h':''}<br><small>${ile(k.poz_t)}</small><br><a href="#" data-czat="${k.id}">💬 Czat</a>`;
+ if(MARK[k.id]){MARK[k.id].setLatLng([k.lat,k.lon]).setIcon(ikonka(k));MARK[k.id].getPopup().setContent(html)}else{MARK[k.id]=L.marker([k.lat,k.lon],{icon:ikonka(k)}).addTo(MAP).bindPopup(html)}})}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-czat]');if(a){e.preventDefault();SEL=a.dataset.czat;LSs('sel',SEL);TAB='czat';LSs('tab',TAB);$$('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab==='czat'));lista();widok()}});
+function dopasuj(){const P=Object.values(MARK).map(m=>m.getLatLng());if(P.length===1)MAP.setView(P[0],11);else if(P.length)MAP.fitBounds(L.latLngBounds(P),{padding:[40,40]})}
+function pokazNaMapie(id){const m=MARK[id];if(m&&MAP){MAP.setView(m.getLatLng(),12);m.openPopup()}const s=$('#mk');if(s)s.value=id}
+async function trasaPokaz(){if(!MAP||!SEL)return toast('Wybierz kierowcę');const[od,do_]=dzienISO(ROUTEDAY||dzis());
+ try{const P=await SB.get(`pozycje?select=lat,lon,spd,t&kierowca=eq.${SEL}&t=gte.${encodeURIComponent(od)}&t=lt.${encodeURIComponent(do_)}&order=t.asc&limit=10000`)||[];
+  if(ROUTE){MAP.removeLayer(ROUTE);ROUTE=null}
+  if(!P.length){$('#mstat').innerHTML='<span class="mut">Brak trasy w tym dniu</span>';return pokazNaMapie(SEL)}
+  const pts=P.map(p=>[p.lat,p.lon]);let km=0,vmax=0;for(let i=1;i<pts.length;i++){const d=dystans(pts[i-1],pts[i]);if(d<5000)km+=d}P.forEach(p=>{if(p.spd>vmax)vmax=p.spd});
+  ROUTE=L.layerGroup([L.polyline(pts,{color:'#d7191f',weight:5,opacity:.85}),L.circleMarker(pts[0],{radius:7,color:'#16a34a',fillOpacity:1}).bindPopup('Start '+new Date(P[0].t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})),
+   L.circleMarker(pts[pts.length-1],{radius:7,color:'#1d4ed8',fillOpacity:1}).bindPopup('Ostatni punkt '+new Date(P[P.length-1].t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))]).addTo(MAP);
+  MAP.fitBounds(L.latLngBounds(pts),{padding:[40,40]});const g=t=>new Date(t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  $('#mstat').innerHTML=`<div><span class="mut">Przejechane</span><b>${(km/1000).toFixed(1)} km</b></div><div><span class="mut">Od – do</span><b>${g(P[0].t)} – ${g(P[P.length-1].t)}</b></div><div><span class="mut">Maks.</span><b>${vmax?Math.round(vmax)+' km/h':'—'}</b></div>`}
+ catch(x){toast('❌ '+x.message)}}
+/* czat */
+function wCzat(m){if(!SEL)return m.innerHTML='<div class="empty">👈 Wybierz kierowcę z listy po lewej</div>';const k=kier(SEL);
+ m.innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div class="av">${esc(ini(k.imie||k.login))}<i class="${kropka(k)}"></i></div><div><b style="font-size:16px">${esc(k.imie||k.login)}</b><div class="mut">${esc(k.pojazd||'')} ${k.tel?'· 📞 '+esc(k.tel):''} · ${ST[k.status]?ST[k.status][0]+' '+ST[k.status][1]:'—'} ${ile(k.status_t)}</div></div>
+  ${k.tel?`<a class="btn sm" style="margin-left:auto;text-decoration:none" href="https://wa.me/${String(k.tel).replace(/\D/g,'').replace(/^(\d{9})$/,'48$1')}" target="_blank">WhatsApp</a>`:''}</div>
+  <div class="chat" id="chat"><div class="empty">⏳</div></div><div class="comp"><button class="btn" id="cf" title="Wyślij zdjęcie">📷</button><input id="ct" placeholder="Napisz do ${esc(k.imie||k.login)}…"><button class="btn red" id="cs">Wyślij</button></div>`;
+ const wyslij=async()=>{const v=$('#ct').value.trim();if(!v)return;$('#ct').value='';try{await SB.ins('wiadomosci',{kierowca:SEL,od:ME.id,tekst:v});await czatLaduj(true)}catch(x){$('#ct').value=v;toast('❌ '+x.message)}};
+ $('#cs').onclick=wyslij;$('#ct').onkeydown=e=>{if(e.key==='Enter')wyslij()};$('#ct').focus();
+ $('#cf').onclick=()=>{const f=$('#fileIn');f.value='';f.onchange=async()=>{for(const file of f.files){try{toast('⏳ Wysyłam zdjęcie…');const b=await zmniejsz(file);const p=SEL+'/spedycja/'+Date.now()+'.jpg';await SB.upload(p,b);await SB.ins('wiadomosci',{kierowca:SEL,od:ME.id,foto:p,rodzaj:'Od spedycji'})}catch(x){toast('❌ '+x.message)}}await czatLaduj(true)};f.click()};
+ czatLaduj(true)}
+async function czatLaduj(dol){if(!SEL||!$('#chat'))return;const id=SEL;
+ const r=(await SB.get(`wiadomosci?select=*&kierowca=eq.${id}&order=id.desc&limit=300`)||[]).reverse();if(id!==SEL||!$('#chat'))return;
+ const zmiana=JSON.stringify(r.map(x=>[x.id,x.czyt]))!==JSON.stringify(CHAT.map(x=>[x.id,x.czyt]));CHAT=r;
+ if(r.some(x=>x.od===id&&!x.czyt)){SB.upd('wiadomosci',`kierowca=eq.${id}&od=eq.${id}&czyt=eq.false`,{czyt:true}).catch(()=>{});UNREAD[id]=0;lista();znaczek()}
+ if(!zmiana&&$('#chat .bub,#chat .empty:not(:first-child)'))return;const el=$('#chat');const naDole=el.scrollTop+el.clientHeight>el.scrollHeight-80;
+ const g=t=>{const d=new Date(t);return(dzis()===t.slice(0,10)?'':d.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})};
+ el.innerHTML=r.length?r.map(x=>{const me=x.od!==id;return`<div class="bub ${me?'me':'them'}">${x.rodzaj?`<div class="rd">📷 ${esc(x.rodzaj)}</div>`:''}${x.foto?`<img data-p="${esc(x.foto)}" alt="zdjęcie">`:''}${x.tekst?esc(x.tekst):''}<div class="tm">${me?esc(kier(x.od).imie||'Spedycja')+' · ':''}${g(x.t)}${me?(x.czyt?' ✓✓':' ✓'):''}</div></div>`}).join(''):'<div class="empty">Brak wiadomości. Napisz pierwszy.</div>';
+ if(dol||naDole)el.scrollTop=el.scrollHeight;podpisz(r.map(x=>x.foto))}
+/* zdjęcia */
+async function wZdjecia(m){m.innerHTML=`<div class="bar"><div><label>Kierowca</label><select id="zk"><option value="">Wszyscy</option>${K.filter(k=>k.rola==='kierowca').map(k=>`<option value="${k.id}" ${SEL===k.id?'selected':''}>${esc(k.imie||k.login)}</option>`).join('')}</select></div>
+ <div><label>Rodzaj</label><select id="zr"><option value="">Wszystkie</option>${['CMR / dokumenty','Załadunek','Rozładunek','Szkoda / problem','Paragon','Inne','Od spedycji'].map(r=>`<option>${r}</option>`).join('')}</select></div></div><div class="gal" id="gal"><div class="empty">⏳</div></div>`;
+ const ladu=async()=>{const k=$('#zk').value,r=$('#zr').value;let q='wiadomosci?select=*&foto=not.is.null&order=id.desc&limit=200'+(k?'&kierowca=eq.'+k:'')+(r?'&rodzaj=eq.'+encodeURIComponent(r):'');
+  try{const F=await SB.get(q)||[];const Z={};
+   $('#gal').innerHTML=F.length?F.map(f=>`<div class="ph"><img data-p="${esc(f.foto)}" alt="zdjęcie"><div><b>${esc(kier(f.kierowca).imie||'')}</b> · ${esc(f.rodzaj||'')}<br>${f.tekst?esc(f.tekst)+'<br>':''}<span class="mut">${new Date(f.t).toLocaleString('pl-PL')}</span></div></div>`).join(''):'<div class="empty">Brak zdjęć</div>';
+   podpisz(F.map(f=>f.foto))}catch(x){toast('❌ '+x.message)}};
+ $('#zk').onchange=ladu;$('#zr').onchange=ladu;ladu()}
+/* zlecenia */
+async function wZlecenia(m){const KR=K.filter(k=>k.rola==='kierowca'&&k.stan==='ok');
+ m.innerHTML=`<div class="card"><h2>Nowe zlecenie dla kierowcy</h2><div class="g3"><div><label>Kierowca</label><select id="zK">${KR.map(k=>`<option value="${k.id}" ${SEL===k.id?'selected':''}>${esc(k.imie||k.login)} ${esc(k.pojazd||'')}</option>`).join('')}</select></div><div><label>Nr zlecenia</label><input id="zN" placeholder="ZL/2026/12/001"></div><div><label>Towar / waga</label><div style="display:flex;gap:6px"><input id="zT" placeholder="Meble, 33 pal."><input id="zW" placeholder="18 t" style="width:90px"></div></div></div>
+  <div class="g2"><div><label>📥 Załadunek – adres</label><input id="aA" placeholder="ul. …, kod, miasto"><div class="g3"><div><label>Data</label><input id="aD" type="date"></div><div><label>Godziny</label><input id="aO" placeholder="08:00–10:00"></div><div><label>Firma / ref.</label><input id="aF"></div></div></div>
+   <div><label>📤 Rozładunek – adres</label><input id="bA" placeholder="ul. …, kod, miasto"><div class="g3"><div><label>Data</label><input id="bD" type="date"></div><div><label>Godziny</label><input id="bO"></div><div><label>Firma</label><input id="bF"></div></div></div></div>
+  <label>Uwagi dla kierowcy</label><input id="zU" placeholder="np. zabrać 2 pasy, rampa 5"><button class="btn red" id="zOk">➕ Wyślij zlecenie do kierowcy</button></div>
+  <div id="zl"><div class="empty">⏳</div></div>`;
+ $('#zOk').onclick=async()=>{const v=id=>$(id).value.trim();if(!KR.length)return toast('Najpierw przyjmij kierowcę');if(!v('#zN'))return toast('Wpisz numer zlecenia');if(!v('#aA')||!v('#bA'))return toast('Wpisz adres załadunku i rozładunku');
+  try{await SB.ins('zlecenia',{kierowca:v('#zK'),nr:v('#zN'),towar:v('#zT'),waga:v('#zW'),uwagi:v('#zU'),zal:{adres:v('#aA'),data:v('#aD'),okno:v('#aO'),firma:v('#aF')},roz:{adres:v('#bA'),data:v('#bD'),okno:v('#bO'),firma:v('#bF')}});
+   await SB.ins('wiadomosci',{kierowca:v('#zK'),od:ME.id,tekst:`📦 Nowe zlecenie ${v('#zN')}\n📥 ${v('#aA')} ${v('#aD')} ${v('#aO')}\n📤 ${v('#bA')} ${v('#bD')}`});toast('✔ Zlecenie wysłane do kierowcy');wZlecenia(m)}catch(x){toast('❌ '+x.message)}};
+ try{const Z=await SB.get('zlecenia?select=*&order=id.desc&limit=200')||[];
+  $('#zl').innerHTML=Z.length?`<table><tr><th>Nr</th><th>Kierowca</th><th>Załadunek</th><th>Rozładunek</th><th>Status</th><th></th></tr>${Z.map(z=>`<tr><td><b>${esc(z.nr)}</b><br><span class="mut">${esc(z.towar||'')} ${esc(z.waga||'')}</span></td><td>${esc(kier(z.kierowca).imie||'—')}</td><td>${esc(z.zal.adres||'')}<br><span class="mut">${esc(z.zal.data||'')} ${esc(z.zal.okno||'')}</span></td><td>${esc(z.roz.adres||'')}<br><span class="mut">${esc(z.roz.data||'')}</span></td>
+   <td><select data-zs="${z.id}" style="margin:0;width:auto">${Object.entries(ZST).map(([k,n])=>`<option value="${k}" ${+k===z.status?'selected':''}>${n}</option>`).join('')}</select></td><td><button class="btn sm" data-zd="${z.id}">Usuń</button></td></tr>`).join('')}</table>`:'<div class="empty">Brak zleceń</div>';
+  $$('[data-zs]').forEach(s=>s.onchange=async()=>{try{await SB.upd('zlecenia','id=eq.'+s.dataset.zs,{status:+s.value});toast('✔ Zmieniono')}catch(x){toast('❌ '+x.message)}});
+  $$('[data-zd]').forEach(b=>b.onclick=async()=>{if(!confirm('Usunąć zlecenie? Zniknie też u kierowcy.'))return;try{await SB.del('zlecenia','id=eq.'+b.dataset.zd);wZlecenia(m)}catch(x){toast('❌ '+x.message)}})}
+ catch(x){$('#zl').innerHTML='<div class="empty">❌ '+esc(x.message)+'</div>'}}
+/* kierowcy */
+function wKierowcy(m){const L=K.slice().sort((a,b)=>(a.stan==='czeka'?0:1)-(b.stan==='czeka'?0:1));
+ m.innerHTML=`<table><tr><th>Osoba</th><th>Login</th><th>Telefon</th><th>Auto / naczepa</th><th>Rola</th><th>Stan</th><th>Ostatnio</th><th></th></tr>${L.map(k=>`<tr><td><b>${esc(k.imie||'')}</b></td><td>${esc(k.login)}</td><td>${esc(k.tel||'')}</td>
+  <td>${esc(k.pojazd||'—')} ${esc(k.naczepa||'')}</td><td>${k.rola==='spedytor'?'🧑‍💼 spedytor':'🚛 kierowca'}</td><td><span class="pill p-${k.stan}">${{ok:'aktywny',czeka:'czeka',blokada:'zablokowany'}[k.stan]}</span></td><td class="mut">${ile(k.poz_t||k.status_t)}</td>
+  <td style="white-space:nowrap">${k.id===ME.id?'<span class="mut">to Ty</span>':`${k.stan!=='ok'?`<button class="btn sm green" data-st="ok" data-id="${k.id}">✔ Przyjmij</button>`:''} ${k.stan!=='blokada'?`<button class="btn sm" data-st="blokada" data-id="${k.id}">Zablokuj</button>`:''} ${k.rola==='kierowca'?`<button class="btn sm" data-ed="${k.id}">✏️ Auto</button>`:''}`}</td></tr>`).join('')}</table>
+  <p class="mut">Nowi kierowcy pojawiają się tu sami, gdy założą konto w aplikacji SF Kierowca z kodem Twojej firmy.</p>`;
+ $$('[data-st]').forEach(b=>b.onclick=async()=>{try{await SB.upd('profile','id=eq.'+b.dataset.id,{stan:b.dataset.st});toast(b.dataset.st==='ok'?'✔ Przyjęto – kierowca może się zalogować':'Zablokowano');await odswiez();wKierowcy(m)}catch(x){toast('❌ '+x.message)}});
+ $$('[data-ed]').forEach(b=>b.onclick=async()=>{const k=kier(b.dataset.ed);const p=prompt('Nr rejestracyjny auta:',k.pojazd||'');if(p===null)return;const n=prompt('Nr rejestracyjny naczepy:',k.naczepa||'');if(n===null)return;
+  try{await SB.upd('profile','id=eq.'+k.id,{pojazd:p.trim().toUpperCase(),naczepa:n.trim().toUpperCase()});await odswiez();wKierowcy(m)}catch(x){toast('❌ '+x.message)}})}
+/* kod firmy */
+function kodFirmy(){const j=JSON.stringify({s:CFG.u,k:CFG.k,n:CFG.firma||'',t:CFG.tel||''});return'SFK2-'+btoa(unescape(encodeURIComponent(j)))}
+function wKod(m){const kod=kodFirmy();const txt=`Cześć! Zainstaluj aplikację SF Kierowca i wklej ten kod firmy:\n\n${kod}\n\nPotem kliknij „Utwórz konto”. Przyjmę Cię w programie.`;
+ m.innerHTML=`<div class="card" style="max-width:760px"><h2>Kod firmy dla kierowców</h2><div class="g2"><div><label>Nazwa firmy (widzi kierowca)</label><input id="kf" value="${esc(CFG.firma)}"></div><div><label>Telefon do spedycji</label><input id="kt" value="${esc(CFG.tel)}" placeholder="+48…"></div></div>
+  <div class="kod" id="kod">${esc(kod)}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn red" id="kc">📋 Kopiuj kod</button><a class="btn green" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt)}">Wyślij przez WhatsApp</a><button class="btn" id="kx">📋 Kopiuj wiadomość z instrukcją</button></div>
+  <p class="mut">Kierowca: instaluje SF Kierowca → wkleja kod → „Utwórz konto”. Ty przyjmujesz go w zakładce 👥 Kierowcy.</p></div>
+  <div class="card" style="max-width:760px"><h2>Połączenie z Supabase</h2><label>Project URL</label><input id="cu" value="${esc(CFG.u)}"><label>Publishable key</label><input id="ck" value="${esc(CFG.k)}"><button class="btn" id="cz">Zapisz</button>
+  <p class="mut">Po zmianie wyślij kierowcom nowy kod.</p></div>`;
+ const kop=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('✔ Skopiowano')};
+ $('#kf').onchange=$('#kt').onchange=()=>{CFG.firma=$('#kf').value.trim();CFG.tel=$('#kt').value.trim();LSs('cfg',CFG);wKod(m)};
+ $('#kc').onclick=()=>kop(kod);$('#kx').onclick=()=>kop(txt);$('#cz').onclick=()=>{CFG.u=$('#cu').value.trim();CFG.k=$('#ck').value.trim();SB.u=CFG.u;SB.k=CFG.k;LSs('cfg',CFG);toast('✔ Zapisano');wKod(m)}}
+start();
+</script>
+</body>
+</html>

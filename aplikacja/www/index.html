@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Spedycja Flota – Kierowca</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikony/ikona-192.png">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<style>
+:root{--bg:#0b1220;--card:#121c2e;--card2:#18243a;--line:rgba(255,255,255,.08);--ink:#eef2ff;--mut:#8f9bb5;--red:#e11d2a;--blue:#2563eb;--ok:#16a34a;--warn:#f59e0b;--fs:16px;--r:18px}
+body.light{--bg:#f1f5f9;--card:#ffffff;--card2:#eef2f7;--line:rgba(15,23,42,.1);--ink:#0f172a;--mut:#64748b}
+body.big{--fs:18.5px}body.huge{--fs:21px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#e11d2a,#7f1d1d);display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(225,29,42,.35)}
+.hdr h1{font-size:1.05em;margin:0}.mut{color:var(--mut);font-size:.82em}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:5px}.dot.off{background:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:.78em;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 10px}
+.now{display:flex;align-items:center;gap:14px}
+.now .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:32px;flex:none}
+.now b{font-size:1.35em;display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.st{border-radius:16px;padding:12px 6px;background:var(--card2);border:1px solid var(--line);text-align:center;font-weight:700;font-size:.86em;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s}
+.st span{font-size:1.9em;line-height:1}
+.st:active{transform:scale(.96)}
+.st.on{color:#fff;border-color:transparent}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92em}.kv .k{color:var(--mut)}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;font-weight:800;text-align:center;background:var(--card2);border:1px solid var(--line)}
+a.btn{text-decoration:none;color:inherit}
+.btn.pri{background:var(--red);color:#fff;border:0}.btn.blue{background:var(--blue);color:#fff;border:0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);margin:4px 0 10px}
+label{font-size:.85em;color:var(--mut)}
+.tabs{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border-radius:11px;font-weight:700;color:var(--mut)}.tabs button.on{background:var(--red);color:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+.nav button{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;font-size:.68em;color:var(--mut);gap:2px;position:relative}
+.nav button span{font-size:1.5em}.nav button.on{color:var(--red)}
+.badge{position:absolute;top:-4px;right:calc(50% - 22px);background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:800}
+.zl{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card2)}
+.zl.on{border:2px solid var(--red)}
+.pt{display:flex;gap:10px;margin:8px 0}.pt i{font-style:normal;font-size:1.3em}
+.msg{border-left:4px solid var(--blue);background:var(--card2);border-radius:0 12px 12px 0;padding:10px;margin-bottom:8px}
+.msg.new{border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.big2{font-size:1.6em;font-weight:900}
+.prog{height:8px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#f59e0b,#dc2626)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.sw select{width:auto;margin:0}.sw input[type=checkbox]{width:22px;height:22px;margin:0}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);width:92vw;max-width:460px;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.hide{display:none!important}
+.near{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.near button{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 2px;font-size:.74em;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+.near button span{font-size:1.7em}
+.sos{background:#b91c1c!important;color:#fff!important;border:0!important}
+.koszt{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9em}
+.koszt button{color:var(--mut);padding:0 4px}
+.chat{display:flex;flex-direction:column;gap:8px;padding-bottom:70px}
+.bub{max-width:82%;padding:9px 12px;border-radius:16px;background:var(--card2);border:1px solid var(--line);align-self:flex-start;white-space:pre-wrap;word-wrap:break-word}
+.bub.me{align-self:flex-end;background:var(--red);color:#fff;border:0;border-bottom-right-radius:4px}.bub.them{border-bottom-left-radius:4px}
+.bub.sys{align-self:center;background:transparent;border:1px dashed var(--line);font-size:.88em;max-width:95%}
+.bub .tm{font-size:.7em;opacity:.7;margin-top:3px;text-align:right}.bub img{display:block;max-width:100%;border-radius:10px;margin:2px 0 4px;min-height:60px;background:rgba(0,0,0,.2)}
+.bub .rd{font-size:.72em;font-weight:800;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+.composer{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 12px;display:flex;gap:8px;z-index:4;max-width:560px;margin:0 auto}
+.composer input{margin:0;border-radius:22px}.composer button{flex:none;width:46px;height:46px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-size:1.2em}.composer button.snd{background:var(--red);border:0;color:#fff}
+#mapa{height:330px;border-radius:14px;overflow:hidden;background:var(--card2);display:grid;place-items:center;color:var(--mut);text-align:center;padding:0}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini input,.mini select{margin:2px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="nav hide" id="nav">
+  <button data-v="status" class="on"><span>🚛</span><i data-t="n_status">Status</i></button>
+  <button data-v="zlecenia"><span>📦</span><i data-t="n_orders">Zlecenia</i></button>
+  <button data-v="wiad"><span>💬</span><i data-t="n_msg">Czat</i><b class="badge hide" id="bdg">0</b></button>
+  <button data-v="trasa"><span>📍</span><i data-t="n_map">Trasa</i></button>
+  <button data-v="narz"><span>🧰</span><i data-t="n_tools">Narzędzia</i></button>
+  <button data-v="ust"><span>⚙️</span><i data-t="n_set">Ustawienia</i></button>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem('sfk:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sfk:'+k,JSON.stringify(v))}catch(e){}},del(k){localStorage.removeItem('sfk:'+k)}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=Object.assign({theme:'dark',size:'norm',lang:'pl',gps:60,auto:1,snd:1,vib:1,conf:0,wake:1,trasa:1},LS.get('pref',{}));
+/* ---------- języki ---------- */
+const TX={pl:{},en:{n_status:'Status',n_orders:'Orders',n_msg:'Chat',n_map:'Route',n_set:'Settings',n_tools:'Tools',now:'Current status',since:'since',work:'Working time (tachograph)',order:'Order',other:'Other',drive:'Driving',hammers:'Other work',avail:'Availability',brk:'Break',rest:'Rest',atload:'At loading',loaded:'Loaded',atunl:'At unloading',unloaded:'Unloaded',fuel:'Refuelling',prob:'Problem',end:'End of work',today:'Driving today',tobreak:'Until break',nav:'Navigate',load:'Loading',unload:'Unloading',goods:'Goods',noorders:'No orders assigned yet. The dispatcher will assign them in the program.',nomsg:'No messages.',sent:'Sent to dispatcher',offline:'No signal – will send later',choose:'Active order'},
+ ua:{n_status:'Статус',n_orders:'Замовлення',n_msg:'Чат',n_map:'Маршрут',n_set:'Налаштування',n_tools:'Інструменти',now:'Поточний статус',since:'від',work:'Робочий час (тахограф)',order:'Замовлення',other:'Інше',drive:'Їзда',hammers:'Інша робота',avail:'Готовність',brk:'Пауза',rest:'Відпочинок',atload:'На завантаженні',loaded:'Завантажено',atunl:'На розвантаженні',unloaded:'Розвантажено',fuel:'Заправка',prob:'Проблема',end:'Кінець роботи',today:'Їзда сьогодні',tobreak:'До паузи',nav:'Навігація',load:'Завантаження',unload:'Розвантаження',goods:'Вантаж',noorders:'Ще немає призначених замовлень.',nomsg:'Немає повідомлень.',sent:'Надіслано диспетчеру',offline:'Немає зв’язку – надішлю пізніше',choose:'Активне замовлення'}};
+const PL={n_status:'Status',n_orders:'Zlecenia',n_msg:'Czat',n_map:'Trasa',n_set:'Ustawienia',n_tools:'Narzędzia',now:'Aktualny status',since:'od',work:'Czas pracy (tachograf)',order:'Zlecenie',other:'Inne',drive:'Jazda',hammers:'Młotki – inna praca',avail:'Dyspozycja',brk:'Pauza',rest:'Odpoczynek',atload:'Na załadunku',loaded:'Załadowany',atunl:'Na rozładunku',unloaded:'Rozładowany',fuel:'Tankowanie',prob:'Problem / awaria',end:'Koniec pracy',today:'Jazda dziś',tobreak:'Do pauzy',nav:'Nawiguj',load:'Załadunek',unload:'Rozładunek',goods:'Towar',noorders:'Nie masz jeszcze przypisanych zleceń. Spedytor przypisze je w programie.',nomsg:'Brak wiadomości.',sent:'Wysłano do spedycji',offline:'Brak zasięgu – wyślę później',choose:'Aktywne zlecenie'};
+const t=k=>(TX[P.lang]||{})[k]||PL[k]||k;
+const ST={jazda:['🚛','drive','#2563eb'],mlotki:['⚒️','hammers','#9333ea'],dyspo:['⏳','avail','#64748b'],pauza:['☕','brk','#d97706'],odpoczynek:['🛏️','rest','#0284c7'],
+ nazal:['📥','atload','#0d9488'],zaladowany:['✅','loaded','#16a34a'],naroz:['📤','atunl','#0d9488'],rozladowany:['🏁','unloaded','#15803d'],tankowanie:['⛽','fuel','#0891b2'],problem:['⚠️','prob','#dc2626'],koniec:['🏠','end','#475569']};
+/* ---------- stan ---------- */
+let F=LS.get('firma',null),U=LS.get('user',null),DATA=LS.get('data',{zlecenia:[],kierowca:{},firma:{}}),WIAD=LS.get('wiad',[]),Q=LS.get('queue',[]);
+let CUR=LS.get('cur',{typ:'',od:0,zid:''}),LOG=LS.get('log',[]),view='status',online=true,GPS={lat:null,lon:null,spd:null,t:0};
+const DEMO=()=>F&&F.f==='DEMO';
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function buzz(){if(P.vib&&navigator.vibrate)navigator.vibrate(60);if(P.snd)try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=740;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15);o.start();o.stop(a.currentTime+.16)}catch(e){}}
+function applyPref(){document.body.classList.toggle('light',P.theme==='light'||(P.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches));document.body.classList.toggle('big',P.size==='big');document.body.classList.toggle('huge',P.size==='huge');
+ $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.documentElement.lang=P.lang==='ua'?'uk':P.lang}
+/* ---------- serwer (Chmura Google firmy) ---------- */
+/* ---------- Supabase (bez bibliotek – czyste zapytania) ---------- */
+function plBlad(m){m=String(m||'');const T=[[/Invalid login credentials/i,'Zły login lub hasło'],[/Email not confirmed/i,'Konto niepotwierdzone – w Supabase wyłącz „Confirm email” (Authentication → Sign In / Providers → Email)'],
+ [/already registered|already exists/i,'Taki login / e-mail już istnieje'],[/Password should be at least/i,'Hasło musi mieć co najmniej 6 znaków'],[/Invalid API key|No API key|apikey/i,'Zły klucz Supabase'],
+ [/row-level security|permission denied/i,'Brak uprawnień – konto nie jest jeszcze przyjęte'],[/does not exist|Could not find the table|schema cache/i,'Brak tabel – uruchom plik SQL w Supabase'],
+ [/Signups not allowed|signup is disabled/i,'W Supabase wyłączona jest rejestracja (Allow new users to sign up)'],[/rate limit|too many/i,'Za dużo prób – odczekaj chwilę'],[/invalid.*email|email.*invalid/i,'Niepoprawny login / e-mail']];
+ for(const[r,p]of T)if(r.test(m))return p;return m}
+const SB={u:'',k:'',ses:null,onSes:null,
+ async fx(path,o){let r;const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+  try{r=await fetch(this.u.replace(/\/+$/,'')+path,{method:o.method||'GET',headers:o.headers||{},body:o.body,signal:c.signal})}catch(e){const x=new Error('offline');x.offline=1;throw x}finally{clearTimeout(tm)}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){j=null}
+  if(!r.ok){const m=(j&&(j.msg||j.message||j.error_description||j.error))||('Błąd serwera '+r.status);const x=new Error(plBlad(m));x.status=r.status;if(r.status===401&&o.tok)x.sesja=1;throw x}
+  return j},
+ async tok(){if(!this.ses)return null;
+  if(!this.ses.expires_at||this.ses.expires_at*1000-90000<Date.now()){
+   try{const s=await this.fx('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:this.k,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:this.ses.refresh_token})});
+    if(!s.expires_at)s.expires_at=Math.floor(Date.now()/1000)+(s.expires_in||3600);this.ses=s;if(this.onSes)this.onSes(s)}
+   catch(e){if(e.offline)throw e;e.sesja=1;throw e}}
+  return this.ses.access_token},
+ async req(path,o={}){const h=Object.assign({apikey:this.k},o.headers||{});if(o.auth!==false){const t=await this.tok();if(t)h.Authorization='Bearer '+t}
+  let body=o.body;if(body!==undefined&&!o.raw){h['Content-Type']='application/json';body=JSON.stringify(body)}
+  return this.fx(path,{method:o.method,headers:h,body,tok:o.auth!==false})},
+ get(q){return this.req('/rest/v1/'+q)},
+ ins(t,rows,ret){return this.req('/rest/v1/'+t,{method:'POST',body:rows,headers:{Prefer:ret?'return=representation':'return=minimal'}})},
+ upd(t,q,body){return this.req('/rest/v1/'+t+'?'+q,{method:'PATCH',body,headers:{Prefer:'return=minimal'}})},
+ del(t,q){return this.req('/rest/v1/'+t+'?'+q,{method:'DELETE',headers:{Prefer:'return=minimal'}})},
+ async login(email,password){const s=await this.fx('/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:this.k,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  if(!s.expires_at)s.expires_at=Math.floor(Date.now()/1000)+(s.expires_in||3600);this.ses=s;if(this.onSes)this.onSes(s);return s},
+ signup(email,password,data){return this.fx('/auth/v1/signup',{method:'POST',headers:{apikey:this.k,'Content-Type':'application/json'},body:JSON.stringify({email,password,data})})},
+ async logout(){try{if(this.ses)await this.req('/auth/v1/logout',{method:'POST'})}catch(e){}this.ses=null},
+ async upload(path,blob){return this.req('/storage/v1/object/zdjecia/'+path,{method:'POST',body:blob,raw:true,headers:{'Content-Type':blob.type||'image/jpeg','x-upsert':'false'}})},
+ async sign(paths){if(!paths.length)return{};const r=await this.req('/storage/v1/object/sign/zdjecia',{method:'POST',body:{expiresIn:3600,paths}});const m={};
+  (r||[]).forEach(x=>{const s=x.signedURL||x.signedUrl;if(s)m[x.path]=/^https?:/.test(s)?s:this.u.replace(/\/+$/,'')+'/storage/v1'+(s.startsWith('/')?'':'/')+s});return m}
+};
+/* zdjęcie → mniejszy JPEG (max 1600 px) */
+function zmniejsz(file,max=1600,q=.8){return new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):bad(new Error('Nie udało się odczytać zdjęcia')),'image/jpeg',q)};
+ im.onerror=()=>{URL.revokeObjectURL(u);bad(new Error('Nie udało się odczytać zdjęcia'))};im.src=u})}
+const dystans=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function ladujLeaflet(){if(window.L)return Promise.resolve(window.L);if(window._llp)return window._llp;
+ window._llp=new Promise((ok,bad)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>ok(window.L);s.onerror=()=>{window._llp=null;bad(new Error('Brak mapy (internet?)'))};document.head.appendChild(s)});
+ return window._llp}
+function warstwaMapy(L){return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})}
+/* ---------- serwer: Supabase firmy ---------- */
+const MAIL=l=>String(l).toLowerCase()+'@kierowca.spedycjaflota.pl';
+async function api(akcja,d={}){if(DEMO())return demoApi(akcja,d);
+ SB.u=F.s;SB.k=F.k;SB.ses=(U&&U.ses)||null;SB.onSes=x=>{if(U){U.ses=x;LS.set('user',U)}};
+ try{const r=await sbApi(akcja,d);online=true;return r}
+ catch(e){if(e.offline){online=false;throw new Error('offline')}online=true;if(e.sesja)return{ok:false,blad:'sesja'};return{ok:false,blad:e.message}}
+ finally{hdrDot()}}
+const uid=()=>SB.ses&&SB.ses.user&&SB.ses.user.id;
+async function prof(){const r=await SB.get('profile?select=*&id=eq.'+uid());return r&&r[0]}
+function mapWiad(w){const me=uid();return w.map(m=>({id:m.id,t:Date.parse(m.t),tekst:m.tekst||'',foto:m.foto||'',rodzaj:m.rodzaj||'',zlecenie:m.zlecenie||'',mine:m.od===me,od:m.od===me?'Ja':'Spedycja',czyt:m.czyt}))}
+async function wiadPobierz(){const r=await SB.get('wiadomosci?select=*&kierowca=eq.'+uid()+'&order=id.desc&limit=200');return mapWiad((r||[]).reverse())}
+async function daneKier(p){const[zl,w]=await Promise.all([SB.get('zlecenia?select=*&kierowca=eq.'+p.id+'&order=id.desc&limit=30'),wiadPobierz()]);
+ return{kierowca:{imie:p.imie,pojazd:p.pojazd||'',naczepa:p.naczepa||''},firma:{nazwa:F.n||'',tel:F.t||''},
+  zlecenia:(zl||[]).map(z=>({id:String(z.id),nr:z.nr,status:z.status,zal:z.zal||{},roz:z.roz||{},towar:z.towar||'',waga:z.waga||'',uwagi:z.uwagi||''})),wiad:w}}
+async function sbApi(a,d){
+ if(a==='k_firma'){await SB.req('/auth/v1/settings',{auth:false});return{ok:true}}
+ if(a==='k_rejestruj'){const r=await SB.signup(MAIL(d.login),d.haslo,{login:d.login,imie:d.imie,tel:d.tel,pojazd:d.auto,rola:'kierowca'});
+  if(r&&r.user&&Array.isArray(r.user.identities)&&!r.user.identities.length)return{ok:false,blad:'Taki login już istnieje'};return{ok:true}}
+ if(a==='k_zaloguj'){const ses=await SB.login(MAIL(d.login),d.haslo);const p=await prof();if(!p)return{ok:false,blad:'Brak profilu – uruchom plik SQL w Supabase'};
+  if(p.rola!=='kierowca')return{ok:false,blad:'To konto spedytora – zaloguj się w panelu'};if(p.stan!=='ok')return{ok:true,stan:p.stan};return{ok:true,stan:'ok',tok:'sb',ses:SB.ses,...await daneKier(p)}}
+ if(!SB.ses)return{ok:false,blad:'sesja'};
+ if(a==='k_dane'){const p=await prof();if(!p||p.stan!=='ok')return{ok:false,blad:'sesja'};return{ok:true,...await daneKier(p)}}
+ if(a==='k_wiad')return{ok:true,wiad:await wiadPobierz()};
+ if(a==='k_status'){await SB.ins('zgloszenia',{kierowca:uid(),typ:d.typ,uwagi:d.uw||null,zlecenie:d.zid||null,lat:d.lat,lon:d.lon,spd:d.spd,t:new Date(d.t||Date.now()).toISOString()});return{ok:true}}
+ if(a==='k_poz'){await SB.ins('pozycje',d.pts.map(x=>({kierowca:uid(),lat:x[0],lon:x[1],spd:x[3]==null?null:Math.round(x[3]),t:new Date(x[2]).toISOString()})));return{ok:true}}
+ if(a==='k_przeczytane'){await SB.upd('wiadomosci','kierowca=eq.'+uid()+'&od=neq.'+uid()+'&czyt=eq.false',{czyt:true});return{ok:true}}
+ if(a==='k_wyslij'){await SB.ins('wiadomosci',{kierowca:uid(),od:uid(),tekst:d.tekst||null,foto:d.foto||null,rodzaj:d.rodzaj||null,zlecenie:d.zlecenie||null});return{ok:true}}
+ if(a==='k_foto'){const path=uid()+'/'+new Date().toISOString().slice(0,10)+'/'+Date.now()+'.jpg';await SB.upload(path,d.blob);return{ok:true,path}}
+ if(a==='k_podpisz')return{ok:true,m:await SB.sign(d.paths)};
+ return{ok:false,blad:'nieznana akcja'}}
+function parseKod(k){k=String(k||'').trim();if(/SFK2-DEMO|SFK1-DEMO/.test(k))return{f:'DEMO',n:'Firma pokazowa',t:''};
+ if(/SFK1-/.test(k)&&!/SFK2-/.test(k))throw new Error('To stary kod. Poproś spedytora o nowy kod (zaczyna się od SFK2-)');
+ const m=k.match(/SFK2-[A-Za-z0-9+/=_-]+/);if(!m)throw new Error('To nie jest kod firmy (zaczyna się od SFK2-)');
+ let j;try{j=JSON.parse(decodeURIComponent(escape(atob(m[0].slice(5).replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){throw new Error('Kod jest uszkodzony – skopiuj go jeszcze raz')}
+ if(!j.s||!j.k)throw new Error('Kod jest niepełny');return{s:j.s,k:j.k,n:j.n||'',t:j.t||''}}
+/* ---------- kolejka zgłoszeń (działa bez zasięgu) ---------- */
+async function flush(){while(Q.length){const e=Q[0];try{const j=await api('k_status',e);if(j.blad==='sesja')return logout(true);if(j.wiad)gotMsgs(j.wiad);Q.shift();LS.set('queue',Q)}catch(x){return}}}
+function setStatus(typ,uw=''){if(P.conf&&!confirm(t(ST[typ][1])+'?'))return;const ev={typ,zid:CUR.zid||actZid(),uw,lat:GPS.lat,lon:GPS.lon,spd:GPS.spd,t:Date.now(),auto:DATA.kierowca.pojazd||''};
+ if(['jazda','mlotki','dyspo','pauza','odpoczynek','koniec'].includes(typ)||!CUR.typ){LOG.push({typ,t:ev.t});LOG=LOG.filter(l=>Date.now()-l.t<15*86400000);LS.set('log',LOG)}
+ if(['jazda','mlotki','dyspo','pauza','odpoczynek','koniec','nazal','naroz'].includes(typ))CUR={typ,od:ev.t,zid:ev.zid};else CUR={...CUR,last:typ,lastT:ev.t,zid:ev.zid};
+ if(typ==='zaladowany'||typ==='rozladowany'){const z=DATA.zlecenia.find(z=>z.id===ev.zid);if(z)z.status=typ==='zaladowany'?3:4;LS.set('data',DATA);CUR={typ:'jazda',od:ev.t,zid:ev.zid,last:typ,lastT:ev.t}}
+ LS.set('cur',CUR);pauzaAlarm(typ);Q.push(ev);LS.set('queue',Q);buzz();render();flush().then(()=>toast(Q.length?t('offline'):'✔ '+t('sent')))}
+/* ---------- dane i wiadomości ---------- */
+function gotMsgs(w){const stareId=Math.max(0,...WIAD.map(m=>m.id||0));WIAD=w||[];LS.set('wiad',WIAD);const nowe=WIAD.filter(m=>!m.czyt&&!m.mine).length;const b=$('#bdg');b.textContent=nowe;b.classList.toggle('hide',!nowe);
+ const sw=WIAD.filter(m=>!m.mine&&(m.id||0)>stareId);if(sw.length&&stareId){buzz();if(view!=='wiad')toast('💬 '+(sw[sw.length-1].tekst||'📷 Zdjęcie').slice(0,60))}if(view==='wiad'&&sw.length)render()}
+async function chatOdswiez(){if(!U||!U.tok)return;try{const j=await api('k_wiad');if(j.blad==='sesja')return logout(true);if(j.ok)gotMsgs(j.wiad)}catch(e){}}
+async function refresh(){if(!U||!U.tok)return;try{const j=await api('k_dane',{lat:GPS.lat,lon:GPS.lon,spd:GPS.spd,auto:DATA.kierowca&&DATA.kierowca.pojazd});if(j.blad==='sesja')return logout(true);if(!j.ok)return;
+  DATA={zlecenia:j.zlecenia||[],kierowca:j.kierowca||{},firma:j.firma||{}};LS.set('data',DATA);gotMsgs(j.wiad);await flush();if(['status','zlecenia'].includes(view))render()}catch(e){}}
+const actZid=()=>{const z=DATA.zlecenia.find(z=>z.status===3)||DATA.zlecenia.find(z=>z.status===2);return z?z.id:''};
+/* ---------- czas pracy (z własnych zgłoszeń) ---------- */
+function jazdaStat(){const now=Date.now(),start=new Date().setHours(0,0,0,0);let dzis=0,ciag=0;const L=LOG.concat([{typ:'_',t:now}]);
+ for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],d=b.t-a.t;if(a.typ==='jazda'){dzis+=Math.max(0,b.t-Math.max(a.t,start));ciag+=d}else if((a.typ==='pauza'||a.typ==='odpoczynek'||a.typ==='koniec')&&d>=45*60000)ciag=0}
+ return{dzis:dzis/60000,ciag:ciag/60000}}
+const hm=m=>`${Math.floor(m/60)}:${String(Math.floor(m%60)).padStart(2,'0')}`;
+function jazdaOd(od){const L=LOG.concat([{typ:'_',t:Date.now()}]);let s=0;for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];if(a.typ==='jazda')s+=Math.max(0,b.t-Math.max(a.t,od))}return s/60000}
+function poniedz(n=0){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-7*n);return d.getTime()}
+let pT=[];function pauzaAlarm(typ){pT.forEach(clearTimeout);pT=[];if(typ!=='pauza')return;
+ const al=(m,txt)=>pT.push(setTimeout(()=>{buzz();setTimeout(buzz,400);setTimeout(buzz,800);toast(txt);if(view==='status')render()},m*60000));
+ al(15,'☕ Minęło 15 min pauzy (pierwsza część pauzy dzielonej)');al(45,'✅ Pauza 45 min zaliczona – możesz jechać')}
+let ostrz=0;setInterval(()=>{if(!(U&&U.tok)||CUR.typ!=='jazda')return;const left=270-jazdaStat().ciag;if(left<=15&&left>0&&Date.now()-ostrz>20*60000){ostrz=Date.now();buzz();setTimeout(buzz,400);toast('⚠️ Za '+Math.ceil(left)+' min musisz zrobić pauzę 45 min')}},60000);
+const since=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<60?m+' min':hm(m)+' h'};
+/* ---------- GPS ---------- */
+let wid=null,lastSend=0,fast=0,TRASA=LS.get('trasa',{}),PQ=LS.get('pq',[]);
+const dzien=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function zapiszPunkt(){const k=dzien(),pt=[+GPS.lat.toFixed(6),+GPS.lon.toFixed(6),GPS.t,GPS.spd==null?null:Math.round(GPS.spd)];const T=TRASA[k]||(TRASA[k]=[]);const o=T[T.length-1];
+ if(o&&dystans(o,pt)<40&&pt[2]-o[2]<120000)return;T.push(pt);
+ const dni=Object.keys(TRASA).sort();while(dni.length>7)delete TRASA[dni.shift()];LS.set('trasa',TRASA);
+ if(U&&U.tok&&P.trasa!==0){PQ.push(pt);if(PQ.length>3000)PQ=PQ.slice(-3000);LS.set('pq',PQ)}}
+async function wyslijTrase(){if(!(U&&U.tok)||!PQ.length||wyslijTrase.busy)return;wyslijTrase.busy=1;
+ try{while(PQ.length){const part=PQ.slice(0,300);const j=await api('k_poz',{pts:part});if(j.blad==='sesja'){logout(true);break}PQ=PQ.slice(part.length);LS.set('pq',PQ);if(!j.ok)break}}catch(e){}finally{wyslijTrase.busy=0;lastSend=Date.now();hdrDot()}}
+function gpsStart(){if(!navigator.geolocation||wid!=null)return;wid=navigator.geolocation.watchPosition(p=>{if(p.coords.accuracy>150&&GPS.lat!=null)return;
+  GPS={lat:p.coords.latitude,lon:p.coords.longitude,spd:p.coords.speed!=null?p.coords.speed*3.6:null,acc:p.coords.accuracy,t:Date.now()};
+  if(CUR.typ!=='koniec')zapiszPunkt();
+  if(U&&U.tok&&Date.now()-lastSend>P.gps*1000)wyslijTrase();
+  if(P.auto&&GPS.spd!=null){if(GPS.spd>15&&CUR.typ!=='jazda'){if(!fast)fast=Date.now();else if(Date.now()-fast>90000){fast=0;toast('🚛 '+t('drive')+' – auto');setStatus('jazda')}}else fast=0}
+  if(view==='status')hdrDot();if(view==='trasa'&&window._mapaTrasy)_mapaTrasy()},e=>{if(e.code===1)toast('Włącz lokalizację dla SF Kierowca')},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+let wake=null;async function keepAwake(){try{if(P.wake&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>wake=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepAwake();refresh()}});
+addEventListener('online',()=>{flush();refresh();wyslijTrase()});
+/* ---------- ekrany ---------- */
+const LOGO='<div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h11v9"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>';
+function hdr(){return`<div class="hdr">${LOGO}<div style="flex:1;min-width:0"><h1>${esc(DATA.kierowca.imie||U.imie||U.login)}</h1><div class="mut" id="hdrSub"></div></div></div>`}
+function hdrDot(){const e=$('#hdrSub');if(e)e.innerHTML=`<span class="dot ${online&&!Q.length?'':'off'}"></span>${esc(F.n||DATA.firma.nazwa||'')}${DATA.kierowca.pojazd?' · '+esc(DATA.kierowca.pojazd):''}${GPS.spd!=null?' · '+Math.round(GPS.spd)+' km/h':''}${Q.length?' · ⏳ '+Q.length:''}${PQ.length>5?' · 📍'+PQ.length:''}`}
+function stBtn(k){const[i,n,c]=ST[k],on=CUR.typ===k;return`<button class="st ${on?'on':''}" style="${on?'background:'+c:''}" data-s="${k}"><span>${i}</span>${t(n)}</button>`}
+function render(){applyPref();const a=$('#app');
+ if(!F)return a.innerHTML=`<div class="hdr">${LOGO}<div><h1>Spedycja Flota – Kierowca</h1><div class="mut">Połącz się ze swoją firmą</div></div></div>
+  <div class="card"><h2>Kod firmy</h2><div class="mut" style="margin-bottom:8px">Kod dostaniesz od spedytora (SMS / WhatsApp). Zaczyna się od <b>SFK2-</b>.</div><textarea id="kod" rows="3" placeholder="SFK2-…"></textarea><button class="btn pri" id="kodOk">Połącz z firmą</button></div>
+  <div class="card"><button class="btn" id="demoBtn">👀 Wypróbuj bez firmy (pokaz)</button></div>`,bindStart();
+ $('#nav').classList.toggle('hide',!(U&&U.tok));
+ if(!U||!U.tok)return a.innerHTML=`<div class="hdr">${LOGO}<div><h1>${esc(F.n||'Twoja firma')}</h1><div class="mut">Spedycja Flota – Kierowca</div></div></div>${U&&U.stan==='czeka'?`<div class="card" style="border-color:var(--warn)"><h2>Konto czeka na akceptację</h2><div>Spedytor musi przyjąć Twoje konto w programie (Kierowcy na żywo). Sprawdzam co 30 sekund…</div><div class="mut" style="margin-top:6px">Login: <b>${esc(U.login)}</b></div><br><button class="btn" id="chk">Sprawdź teraz</button></div>`:''}
+  <div class="tabs"><button class="${U&&U.reg?'':'on'}" data-tab="in">Zaloguj</button><button class="${U&&U.reg?'on':''}" data-tab="reg">Utwórz konto</button></div>
+  <div class="card" id="fIn" ${U&&U.reg?'hidden':''}><label>Login</label><input id="l1" autocomplete="username" autocapitalize="none" value="${esc(U?U.login:'')}"><label>Hasło</label><input id="h1" type="password" autocomplete="current-password"><button class="btn pri" id="inOk">Zaloguj</button></div>
+  <div class="card" id="fReg" ${U&&U.reg?'':'hidden'}><label>Imię i nazwisko</label><input id="r1" autocomplete="name"><label>Telefon</label><input id="r2" type="tel" autocomplete="tel"><label>Nr rejestracyjny auta (jeśli znasz)</label><input id="r3" autocapitalize="characters">
+   <label>Login (bez spacji)</label><input id="r4" autocapitalize="none" autocomplete="username"><label>Hasło (min. 6 znaków)</label><input id="r5" type="password" autocomplete="new-password"><label>Powtórz hasło</label><input id="r6" type="password" autocomplete="new-password">
+   <button class="btn pri" id="regOk">Utwórz konto i wyślij do spedycji</button></div>
+  <button class="btn" id="zmF">Zmień firmę</button><div class="mut" id="err" style="margin-top:10px;color:#f87171"></div>`,bindLogin();
+ hdrDot();
+ if(view==='status'){const[i,n,c]=ST[CUR.typ]||['•','—','#475569'];const js=jazdaStat(),left=Math.max(0,270-js.ciag);const z=DATA.zlecenia.find(z=>z.id===(CUR.zid||actZid()));
+  a.innerHTML=hdr()+`<div class="card"><div class="now"><div class="ic" style="background:${c}">${i}</div><div><div class="mut">${t('now')}</div><b>${CUR.typ?t(n):'—'}</b><div class="mut">${CUR.od?t('since')+' '+since(CUR.od):''}${CUR.last?' · '+t(ST[CUR.last][1])+' '+since(CUR.lastT):''}</div></div></div>
+   <div class="row" style="margin-top:12px"><div><div class="mut">${t('today')}</div><div class="big2">${hm(js.dzis)}</div></div><div><div class="mut">${t('tobreak')}</div><div class="big2" style="color:${left<30?'#f87171':left<60?'#fbbf24':''}">${left<=0?'PAUZA!':hm(left)}</div></div></div><div class="prog"><i style="width:${Math.min(100,js.ciag/270*100)}%"></i></div>
+   ${CUR.typ==='pauza'?(()=>{const m=(Date.now()-CUR.od)/60000;return`<div class="row" style="margin-top:12px"><div><div class="mut">Pauza trwa</div><div class="big2">${hm(m)}</div></div><div><div class="mut">Do 45 min</div><div class="big2" style="color:${m>=45?'#22c55e':''}">${m>=45?'✔ OK':hm(45-m)}</div></div></div>`})():''}
+   ${(()=>{const t1=jazdaOd(poniedz(0)),t2=jazdaOd(poniedz(1)),zd=Math.max(0,540-js.dzis);return`<div class="row" style="margin-top:12px"><div><div class="mut">Zostało dziś (9 h)</div><b style="font-size:1.15em;color:${zd<60?'#f87171':''}">${hm(zd)}</b></div><div><div class="mut">Tydzień / 56 h</div><b style="font-size:1.15em;color:${t1>3000?'#f87171':''}">${hm(t1)}</b></div><div><div class="mut">2 tyg. / 90 h</div><b style="font-size:1.15em;color:${t2>5100?'#f87171':''}">${hm(t2)}</b></div></div><div class="mut" style="margin-top:6px;font-size:.75em">Liczone z Twoich zgłoszeń w aplikacji – wiążący jest tachograf.</div>`})()}</div>
+  <div class="card"><h2>${t('work')}</h2><div class="grid">${['jazda','mlotki','dyspo','pauza','odpoczynek','koniec'].map(stBtn).join('')}</div></div>
+  <div class="card"><h2>${t('order')}${z?' · '+esc(z.nr):''}</h2>${z?`<div class="mut" style="margin-bottom:10px">📥 ${esc(z.zal&&z.zal.adres)} → 📤 ${esc(z.roz&&z.roz.adres)}</div>`:`<div class="mut" style="margin-bottom:10px">${t('noorders')}</div>`}
+   <div class="grid two">${['nazal','zaladowany','naroz','rozladowany'].map(stBtn).join('')}</div></div>
+  <div class="card"><h2>${t('other')}</h2><div class="grid two">${['tankowanie','problem'].map(stBtn).join('')}</div></div>`;
+  $$('.st').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==='problem'){const u=prompt('Co się stało? (np. awaria, korek, kontrola)');if(u===null)return;return setStatus(s,u)}setStatus(s)})}
+ if(view==='zlecenia'){const L=DATA.zlecenia.slice().sort((a,b)=>(a.zal&&a.zal.data||'').localeCompare(b.zal&&b.zal.data||''));const az=CUR.zid||actZid();
+  a.innerHTML=hdr()+(L.length?L.map(z=>`<div class="zl ${z.id===az?'on':''}"><div class="row" style="justify-content:space-between"><b>📦 ${esc(z.nr)}</b><span class="mut">${['Nowe','Na giełdzie','Potwierdzone','W trasie','Rozładowane'][z.status]||''}</span></div>
+   <div class="pt"><i>📥</i><div><b>${t('load')}</b> ${esc(z.zal&&z.zal.data||'')} ${esc(z.zal&&z.zal.okno||'')}<div>${esc(z.zal&&z.zal.firma||'')}</div><div>${esc(z.zal&&z.zal.adres||'')}</div>${z.zal&&z.zal.ref?`<div class="mut">Ref: ${esc(z.zal.ref)}</div>`:''}</div></div>
+   <div class="pt"><i>📤</i><div><b>${t('unload')}</b> ${esc(z.roz&&z.roz.data||'')} ${esc(z.roz&&z.roz.okno||'')}<div>${esc(z.roz&&z.roz.firma||'')}</div><div>${esc(z.roz&&z.roz.adres||'')}</div></div></div>
+   ${z.towar?`<div class="mut">${t('goods')}: ${esc(z.towar)} ${esc(z.waga||'')}</div>`:''}${z.uwagi?`<div class="mut">📝 ${esc(z.uwagi)}</div>`:''}
+   <div class="row" style="margin-top:10px"><button class="btn blue" data-nav="${esc(z.status>=3?z.roz&&z.roz.adres:z.zal&&z.zal.adres)}">🧭 ${t('nav')}</button><button class="btn" data-act="${z.id}">${z.id===az?'✔ ':''}${t('choose')}</button></div><button class="btn" style="margin-top:8px" data-foto="${esc(z.id)}">📷 Zdjęcie CMR / dokumentu</button></div>`).join(''):`<div class="card">${t('noorders')}</div>`)+
+   `<button class="btn" id="odsw">↻ Odśwież</button>`;
+  $$('[data-nav]').forEach(b=>b.onclick=()=>window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(b.dataset.nav),'_system'));
+  $$('[data-act]').forEach(b=>b.onclick=()=>{CUR.zid=b.dataset.act;LS.set('cur',CUR);render()});$$('[data-foto]').forEach(b=>b.onclick=()=>fotoDlg(b.dataset.foto,'CMR / dokumenty'));$('#odsw').onclick=()=>refresh().then(()=>toast('✔'))}
+ if(view==='wiad')return czat(a);
+ if(view==='trasa')return trasa(a);
+ if(view==='narz')return narzedzia(a);
+ if(view==='ust'){const sel=(id,v,o)=>`<select id="${id}">${o.map(([k,l])=>`<option value="${k}" ${String(v)===String(k)?'selected':''}>${l}</option>`).join('')}</select>`,ch=(id,v)=>`<input type="checkbox" id="${id}" ${v?'checked':''}>`;
+  a.innerHTML=hdr()+`<div class="card"><h2>Wygląd</h2>
+   <div class="sw">Motyw ${sel('pTheme',P.theme,[['dark','Ciemny (noc)'],['light','Jasny (dzień)'],['auto','Jak w telefonie']])}</div>
+   <div class="sw">Wielkość tekstu ${sel('pSize',P.size,[['norm','Normalny'],['big','Duży'],['huge','Bardzo duży']])}</div>
+   <div class="sw">Język ${sel('pLang',P.lang,[['pl','Polski'],['en','English'],['ua','Українська']])}</div></div>
+  <div class="card"><h2>Praca</h2>
+   <div class="sw">Wysyłaj pozycję GPS co ${sel('pGps',P.gps,[[30,'30 s'],[60,'1 min'],[120,'2 min'],[300,'5 min']])}</div>
+   <div class="sw">Sam ustaw „Jazda”, gdy ruszę ${ch('pAuto',P.auto)}</div>
+   <div class="sw">Pytaj przed wysłaniem statusu ${ch('pConf',P.conf)}</div>
+   <div class="sw">Dźwięk ${ch('pSnd',P.snd)}</div><div class="sw">Wibracja ${ch('pVib',P.vib)}</div><div class="sw">Nie wygaszaj ekranu ${ch('pWake',P.wake)}</div><div class="sw">Zapisuj trasę i wysyłaj do spedycji ${ch('pTrasa',P.trasa)}</div></div>
+  <div class="card"><h2>Konto</h2><div class="kv"><span class="k">Login</span><span>${esc(U.login)}</span><span class="k">Firma</span><span>${esc(F.n||DATA.firma.nazwa||'')}</span><span class="k">Auto</span><span>${esc(DATA.kierowca.pojazd||'—')} ${esc(DATA.kierowca.naczepa||'')}</span></div><br>
+   <button class="btn" id="out">Wyloguj</button></div><div class="mut" style="text-align:center">Spedycja Flota – Kierowca 2.0 · Supabase</div>`;
+  const save=()=>{Object.assign(P,{theme:$('#pTheme').value,size:$('#pSize').value,lang:$('#pLang').value,gps:+$('#pGps').value,auto:$('#pAuto').checked?1:0,conf:$('#pConf').checked?1:0,snd:$('#pSnd').checked?1:0,vib:$('#pVib').checked?1:0,wake:$('#pWake').checked?1:0,trasa:$('#pTrasa').checked?1:0});LS.set('pref',P);applyPref();keepAwake()};
+  $$('#app select,#app input').forEach(e=>e.onchange=()=>{save();if(e.id==='pLang'||e.id==='pSize'||e.id==='pTheme')render()});$('#out').onclick=()=>{if(confirm('Wylogować?'))logout()}}}
+/* ---------- czat ze spedycją ---------- */
+const FOTO={};const RODZ=['CMR / dokumenty','Załadunek','Rozładunek','Szkoda / problem','Paragon','Inne'];
+async function podpiszFoto(){const bez=[...new Set($$('img[data-p]').map(i=>i.dataset.p).filter(p=>p&&!FOTO[p]&&!p.startsWith('data:')))];
+ if(bez.length){try{const j=await api('k_podpisz',{paths:bez});if(j.ok)Object.entries(j.m).forEach(([k,v])=>FOTO[k]=v)}catch(e){}}
+ $$('img[data-p]').forEach(i=>{const p=i.dataset.p,u=p.startsWith('data:')?p:FOTO[p];if(u&&i.src!==u)i.src=u;i.onclick=()=>u&&window.open(u,'_system')})}
+function czat(a){const sh=LS.get('shared',[]).map(m=>({...m,sys:1}));const ALL=WIAD.concat(sh).sort((x,y)=>x.t-y.t);
+ const godz=ts=>{const d=new Date(ts),dz=dzien(ts)===dzien();return(dz?'':d.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})};
+ a.innerHTML=hdr()+`<div class="chat" id="chat">${ALL.length?ALL.map(m=>`<div class="bub ${m.sys?'sys':m.mine?'me':'them'}">${m.sys?`<div class="mut">📍 ${esc(m.od||'')}</div>`:''}${m.rodzaj?`<div class="rd">📷 ${esc(m.rodzaj)}</div>`:''}${m.foto?`<img data-p="${esc(m.foto)}" alt="zdjęcie">`:''}${m.tekst?esc(m.tekst):''}${pinHtml(pinOf(m.tekst))}<div class="tm">${godz(m.t)}${m.mine?(m.czyt?' ✓✓':' ✓'):''}</div></div>`).join('')
+  :`<div class="card">Napisz do spedycji – wiadomość dojdzie od razu do panelu spedytora.<br><br><span class="mut">📍 Pinezkę z WhatsApp dodasz: przytrzymaj lokalizację → Udostępnij → „SF Kierowca”.</span></div>`}</div>
+  <div class="composer"><button id="cFoto" title="Zdjęcie">📷</button><input id="cTxt" placeholder="Napisz wiadomość…" enterkeyhint="send"><button class="snd" id="cSnd">➤</button></div>`;
+ $$('[data-go]').forEach(b=>b.onclick=()=>window.open(b.dataset.go,'_system'));
+ const wyslij=async()=>{const v=$('#cTxt').value.trim();if(!v)return;$('#cTxt').value='';if(pinOf(v)&&!/\s/.test(v.trim())){}
+  try{const j=await api('k_wyslij',{tekst:v,zlecenie:CUR.zid||actZid()});if(j.blad==='sesja')return logout(true);if(!j.ok){$('#cTxt').value=v;return toast(j.blad)}buzz();await chatOdswiez();render()}catch(e){$('#cTxt').value=v;toast('Brak internetu – spróbuj za chwilę')}};
+ $('#cSnd').onclick=wyslij;$('#cTxt').onkeydown=e=>{if(e.key==='Enter')wyslij()};$('#cFoto').onclick=()=>fotoDlg(CUR.zid||actZid(),'');
+ setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30);podpiszFoto();
+ if(sh.some(m=>!m.czyt)){const L=LS.get('shared',[]);L.forEach(m=>m.czyt=true);LS.set('shared',L)}
+ if(WIAD.some(m=>!m.czyt&&!m.mine)){WIAD.forEach(m=>{if(!m.mine)m.czyt=true});LS.set('wiad',WIAD);$('#bdg').classList.add('hide');api('k_przeczytane').catch(()=>{})}}
+function fotoDlg(zid,rodzaj){const d=$('#dlg');const Z=DATA.zlecenia||[];
+ d.innerHTML=`<h3 style="margin:0 0 10px">📷 Zdjęcie do spedycji</h3><label>Co to jest?</label><select id="fR">${RODZ.map(r=>`<option ${r===rodzaj?'selected':''}>${r}</option>`).join('')}</select>
+  <label>Zlecenie</label><select id="fZ"><option value="">— bez zlecenia —</option>${Z.map(z=>`<option value="${esc(z.id)}" ${String(z.id)===String(zid)?'selected':''}>${esc(z.nr)}</option>`).join('')}</select>
+  <label>Opis (nie musisz)</label><input id="fO" placeholder="np. uszkodzona paleta">
+  <div class="grid two"><button class="btn pri" id="fCam">📷 Aparat</button><button class="btn" id="fGal">🖼️ Galeria</button></div>
+  <input type="file" id="fIn1" accept="image/*" capture="environment" hidden><input type="file" id="fIn2" accept="image/*" multiple hidden>
+  <div class="mut" id="fSt" style="margin:8px 0"></div><button class="btn" id="fX">Zamknij</button>`;
+ d.showModal();$('#fX').onclick=()=>d.close();$('#fCam').onclick=()=>$('#fIn1').click();$('#fGal').onclick=()=>$('#fIn2').click();
+ const wyslij=async files=>{if(!files||!files.length)return;const st=$('#fSt');let ok=0;
+  for(const f of files){st.textContent=`⏳ Wysyłam ${ok+1}/${files.length}…`;
+   try{const b=await zmniejsz(f);let path;if(DEMO()){path=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}else{const j=await api('k_foto',{blob:b});if(!j.ok){st.textContent='❌ '+j.blad;return}path=j.path}
+    const k=await api('k_wyslij',{foto:path,rodzaj:$('#fR').value,tekst:$('#fO').value.trim(),zlecenie:$('#fZ').value});if(!k.ok){st.textContent='❌ '+k.blad;return}ok++}
+   catch(e){st.textContent=e.message==='offline'?'❌ Brak internetu – spróbuj, gdy będzie zasięg':'❌ '+e.message;return}}
+  d.close();buzz();toast('✔ Wysłano zdjęcia: '+ok);await chatOdswiez();if(view==='wiad')render()};
+ $('#fIn1').onchange=e=>wyslij([...e.target.files]);$('#fIn2').onchange=e=>wyslij([...e.target.files])}
+/* ---------- trasa i pozycja GPS ---------- */
+let dzienTrasy='';
+function statTrasy(T){let km=0,vmax=0;for(let i=1;i<T.length;i++){const d=dystans(T[i-1],T[i]);if(d<5000||T[i][2]-T[i-1][2]>60000)km+=d}T.forEach(p=>{if(p[3]>vmax)vmax=p[3]});return{km:km/1000,vmax,od:T[0]&&T[0][2],do:T[T.length-1]&&T[T.length-1][2]}}
+function trasa(a){const dni=Object.keys(TRASA).sort().reverse();if(!dzienTrasy||!TRASA[dzienTrasy])dzienTrasy=dni[0]||dzien();const T=TRASA[dzienTrasy]||[];const S=statTrasy(T);
+ const godz=ts=>ts?new Date(ts).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'—';
+ a.innerHTML=hdr()+`<div class="card"><h2>Twoja pozycja teraz</h2>${GPS.lat!=null?`<div class="kv"><span class="k">Współrzędne</span><span>${GPS.lat.toFixed(5)}, ${GPS.lon.toFixed(5)}</span><span class="k">Prędkość</span><span>${GPS.spd!=null?Math.round(GPS.spd)+' km/h':'—'}</span><span class="k">Dokładność</span><span>${GPS.acc?'± '+Math.round(GPS.acc)+' m':'—'}</span><span class="k">Odczyt</span><span>${since(GPS.t)} temu</span></div>
+   <div class="grid two" style="margin-top:10px"><button class="btn blue" id="gMap">🗺️ Google Maps</button><button class="btn" id="gWa">📤 Wyślij pozycję</button></div>`:`<div class="mut">⏳ Czekam na sygnał GPS… Sprawdź, czy lokalizacja w telefonie jest włączona.</div>`}</div>
+  <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Trasa</h2><select id="tDz" style="margin:0">${(dni.length?dni:[dzien()]).map(k=>`<option ${k===dzienTrasy?'selected':''} value="${k}">${k===dzien()?'Dziś':k.split('-').reverse().join('.')}</option>`).join('')}</select></div>
+   <div id="mapa">${T.length?'⏳ Ładuję mapę…':'Brak zapisanej trasy w tym dniu.<br>Trasa zapisuje się sama, gdy aplikacja jest otwarta.'}</div>
+   <div class="row" style="margin-top:10px"><div><div class="mut">Przejechane</div><div class="big2">${S.km.toFixed(1)} km</div></div><div><div class="mut">Od – do</div><b>${godz(S.od)} – ${godz(S.do)}</b></div><div><div class="mut">Maks.</div><b>${S.vmax?S.vmax+' km/h':'—'}</b></div></div>
+   <div class="mut" style="margin-top:8px;font-size:.8em">${P.trasa?`Trasa idzie na bieżąco do spedycji${PQ.length?` · czeka na wysłanie: ${PQ.length} pkt`:' ✔'}.`:'Wysyłanie trasy wyłączone w Ustawieniach.'} Telefon zapisuje 7 ostatnich dni.</div></div>`;
+ $('#tDz').onchange=e=>{dzienTrasy=e.target.value;render()};
+ if($('#gMap'))$('#gMap').onclick=()=>window.open('https://www.google.com/maps/search/?api=1&query='+GPS.lat+','+GPS.lon,'_system');
+ if($('#gWa'))$('#gWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('Moja pozycja: https://maps.google.com/?q='+GPS.lat.toFixed(6)+','+GPS.lon.toFixed(6)),'_system');
+ window._mapaTrasy=null;const el=$('#mapa');if(!T.length&&GPS.lat==null)return;
+ ladujLeaflet().then(L=>{if(!document.body.contains(el))return;el.innerHTML='';el.style.display='block';const m=L.map(el,{zoomControl:true,attributionControl:true});warstwaMapy(L).addTo(m);
+  const pts=T.map(p=>[p[0],p[1]]);let line=null,me=null;if(pts.length){line=L.polyline(pts,{color:'#e11d2a',weight:5,opacity:.85}).addTo(m);L.circleMarker(pts[0],{radius:7,color:'#16a34a',fillOpacity:1}).addTo(m).bindPopup('Start '+godz(T[0][2]))}
+  const ja=()=>{if(GPS.lat==null||dzienTrasy!==dzien())return;const ll=[GPS.lat,GPS.lon];if(!me)me=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(m).bindPopup('Jesteś tutaj');else me.setLatLng(ll);
+   if(line&&TRASA[dzien()])line.setLatLngs(TRASA[dzien()].map(p=>[p[0],p[1]]))};ja();
+  if(line&&pts.length>1)m.fitBounds(line.getBounds(),{padding:[24,24]});else m.setView(GPS.lat!=null?[GPS.lat,GPS.lon]:pts[0],13);
+  window._mapaTrasy=()=>{if(view==='trasa'&&document.body.contains(el))ja()}}).catch(e=>{el.innerHTML='🗺️ Mapa potrzebuje internetu.<br>Trasa jest zapisana – pokaże się, gdy wróci zasięg.'})}
+/* ---------- narzędzia kierowcy ---------- */
+const NEAR=[['⛽','Stacja','stacja paliw dla ciężarówek'],['🅿️','Parking TIR','parking dla ciężarówek'],['🚿','Prysznic','prysznic dla kierowców ciężarówek'],['🍽️','Jedzenie','restauracja przy drodze'],
+ ['🔧','Serwis TIR','serwis ciężarówek'],['🛞','Opony','serwis opon ciężarowych 24h'],['🧴','AdBlue','AdBlue dystrybutor'],['🧼','Myjnia','myjnia dla ciężarówek'],['🏧','Bankomat','bankomat'],['💊','Apteka','apteka'],['🛒','Sklep','sklep spożywczy'],['🏨','Nocleg','motel']];
+function gmaps(q){return'https://www.google.com/maps/search/'+encodeURIComponent(q)+(GPS.lat!=null?'/@'+GPS.lat.toFixed(5)+','+GPS.lon.toFixed(5)+',13z':'')}
+function mojaPoz(){return GPS.lat!=null?'https://maps.google.com/?q='+GPS.lat.toFixed(6)+','+GPS.lon.toFixed(6):''}
+function spalanie(K){const f=K.filter(k=>(k.r==='Paliwo')&&k.l>0&&k.km>0).sort((a,b)=>a.km-b.km);if(f.length<2)return null;
+ const a=f[0],b=f[f.length-1],l=f.slice(1).reduce((s,k)=>s+k.l,0),d=b.km-a.km;return d>0?l/d*100:null}
+function narzedzia(a){const K=LS.get('koszty',[]),mies=new Date().toISOString().slice(0,7);const sum={};K.filter(k=>k.d.slice(0,7)===mies).forEach(k=>sum[k.w]=(sum[k.w]||0)+k.kw);
+ const sp=spalanie(K),tel=DATA.firma.tel;
+ a.innerHTML=hdr()+`<div class="card"><h2>W pobliżu</h2><div class="near">${NEAR.map((n,i)=>`<button data-near="${i}"><span>${n[0]}</span>${n[1]}</button>`).join('')}</div>
+   <div class="mut" style="margin-top:8px;font-size:.8em">${GPS.lat!=null?'Szukam wokół Twojej pozycji GPS':'Czekam na GPS – wyniki mogą być ogólne'}</div></div>
+  <div class="card"><h2>Bezpieczeństwo</h2><div class="grid two">
+   <a class="btn sos" href="tel:112">🆘 112</a>${tel?`<a class="btn" href="tel:${esc(tel)}">📞 Spedycja</a>`:'<span></span>'}</div>
+   <div class="grid two" style="margin-top:9px"><button class="btn blue" id="locWa">📍 Moja pozycja → WhatsApp</button><button class="btn" id="locSms">✉️ Pozycja SMS-em</button></div></div>
+  <div class="card"><h2>Tankowanie i koszty</h2>
+   <div class="mini"><div><label>Rodzaj</label><select id="kR">${['Paliwo','AdBlue','Parking','Myjnia','Opłata drogowa','Prom / pociąg','Jedzenie','Inne'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <div><label>Kwota</label><div class="row"><input id="kKw" type="number" inputmode="decimal" placeholder="0"><select id="kW" style="flex:0 0 76px">${['PLN','EUR','CZK','HUF','CHF','SEK','DKK','GBP'].map(x=>`<option ${x===LS.get('waluta','PLN')?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <div id="kLbox"><label>Litry</label><input id="kL" type="number" inputmode="decimal" placeholder="0"></div>
+    <div id="kKmbox"><label>Stan licznika (km)</label><input id="kKm" type="number" inputmode="numeric" placeholder="np. 345120"></div></div>
+   <button class="btn pri" id="kOk">💾 Zapisz</button><div class="mut" style="margin-top:6px;font-size:.8em">Paliwo i AdBlue idą od razu do spedycji, reszta zostaje w telefonie do rozliczenia.</div>
+   <div class="row" style="margin-top:12px"><div><div class="mut">Ten miesiąc</div><b>${Object.keys(sum).length?Object.entries(sum).map(([w,v])=>v.toFixed(2)+' '+w).join(' · '):'—'}</b></div>
+    <div><div class="mut">Śr. spalanie</div><b>${sp?sp.toFixed(1)+' l/100 km':'—'}</b></div></div>
+   ${K.length?`<div style="margin-top:8px">${K.slice(-8).reverse().map(k=>`<div class="koszt"><span>${esc(k.d.slice(5,10).split('-').reverse().join('.'))} · ${esc(k.r)}${k.l?' · '+k.l+' l':''}${k.km?' · '+k.km+' km':''}</span><span><b>${k.kw.toFixed(2)} ${esc(k.w)}</b><button data-del="${k.id}">✕</button></span></div>`).join('')}</div>
+   <button class="btn" id="kWys" style="margin-top:10px">📤 Wyślij rozliczenie (WhatsApp)</button>`:''}</div>
+  <div class="card"><h2>Notatki</h2><textarea id="notes" rows="4" placeholder="np. kod do bramy, numer rampy, godziny otwarcia…">${esc(LS.get('notatki',''))}</textarea><div class="mut" style="font-size:.8em">Zapisuje się samo.</div></div>`;
+ $$('[data-near]').forEach(b=>b.onclick=()=>window.open(gmaps(NEAR[+b.dataset.near][2]),'_system'));
+ const poz=()=>{const u=mojaPoz();if(!u){toast('Czekam na GPS – włącz lokalizację');return null}return'Moja pozycja ('+(DATA.kierowca.pojazd||U.login)+'): '+u};
+ $('#locWa').onclick=()=>{const m=poz();if(m)window.open('https://wa.me/?text='+encodeURIComponent(m),'_system')};
+ $('#locSms').onclick=()=>{const m=poz();if(m)location.href='sms:'+(tel||'')+'?body='+encodeURIComponent(m)};
+ const pola=()=>{const r=$('#kR').value,pal=r==='Paliwo'||r==='AdBlue';$('#kLbox').style.visibility=pal?'visible':'hidden';$('#kKmbox').style.visibility=r==='Paliwo'?'visible':'hidden'};$('#kR').onchange=pola;pola();
+ $('#kOk').onclick=()=>{const r=$('#kR').value,kw=parseFloat(String($('#kKw').value).replace(',','.')),w=$('#kW').value,l=parseFloat(String($('#kL').value).replace(',','.'))||0,km=parseInt($('#kKm').value)||0;
+  if(!(kw>0))return toast('Wpisz kwotę');const k={id:Date.now(),d:new Date().toISOString(),r,kw,w,l:(r==='Paliwo'||r==='AdBlue')?l:0,km:r==='Paliwo'?km:0};
+  const L=LS.get('koszty',[]);L.push(k);LS.set('koszty',L.slice(-300));LS.set('waluta',w);
+  if(r==='Paliwo'||r==='AdBlue'){setStatus('tankowanie',`${r}: ${k.l?k.l+' l, ':''}${kw.toFixed(2)} ${w}${k.km?', licznik '+k.km+' km':''}`)}else{toast('✔ Zapisano');}
+  render()};
+ $$('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Usunąć wpis?'))return;LS.set('koszty',LS.get('koszty',[]).filter(k=>String(k.id)!==b.dataset.del));render()});
+ if($('#kWys'))$('#kWys').onclick=()=>{const L=LS.get('koszty',[]).filter(k=>k.d.slice(0,7)===mies);const txt='Rozliczenie '+mies+' – '+(DATA.kierowca.imie||U.login)+(DATA.kierowca.pojazd?' ('+DATA.kierowca.pojazd+')':'')+'\n'+
+   L.map(k=>`${k.d.slice(0,10)} ${k.r}${k.l?' '+k.l+' l':''}: ${k.kw.toFixed(2)} ${k.w}`).join('\n')+'\nRazem: '+Object.entries(sum).map(([w,v])=>v.toFixed(2)+' '+w).join(', ');
+  window.open('https://wa.me/'+(tel?String(tel).replace(/\D/g,''):'')+'?text='+encodeURIComponent(txt),'_system')};
+ let nt;$('#notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>LS.set('notatki',e.target.value),400)}}
+function bindStart(){$('#kodOk').onclick=async()=>{try{const k=parseKod($('#kod').value);F=k;if(!DEMO()){const j=await api('k_firma');if(!j.ok)throw new Error(j.blad||'zły kod')}LS.set('firma',F);render()}catch(e){F=null;toast(e.message==='offline'?'Brak internetu':e.message)}};
+ $('#demoBtn').onclick=()=>{F={u:'',f:'DEMO',n:'Firma pokazowa'};LS.set('firma',F);render()}}
+function bindLogin(){$$('.tabs button').forEach(b=>b.onclick=()=>{U=Object.assign(U||{},{reg:b.dataset.tab==='reg'});render()});const err=m=>$('#err').textContent=m;
+ $('#zmF').onclick=()=>{if(confirm('Odłączyć od tej firmy?')){F=null;U=null;LS.del('firma');LS.del('user');render()}};
+ if($('#chk'))$('#chk').onclick=()=>tryLogin(U.login,U.pw);
+ $('#inOk').onclick=()=>tryLogin($('#l1').value.trim().toLowerCase(),$('#h1').value);
+ $('#regOk').onclick=async()=>{const d={imie:$('#r1').value.trim(),tel:$('#r2').value.trim(),auto:$('#r3').value.trim().toUpperCase(),login:$('#r4').value.trim().toLowerCase(),haslo:$('#r5').value};
+  if(d.imie.length<3)return err('Wpisz imię i nazwisko');if(!/^[a-z0-9._-]{3,30}$/.test(d.login))return err('Login: 3–30 znaków, bez spacji i polskich liter');if(d.haslo.length<6)return err('Hasło min. 6 znaków');if(d.haslo!==$('#r6').value)return err('Hasła się różnią');
+  try{const j=await api('k_rejestruj',d);if(!j.ok)return err(j.blad);U={login:d.login,pw:d.haslo,stan:'czeka',imie:d.imie};LS.set('user',U);render();toast('Konto wysłane do spedycji');tryLogin(d.login,d.haslo)}catch(e){err('Brak internetu – spróbuj za chwilę')}}}
+async function tryLogin(login,pw){try{U=Object.assign(U||{},{ses:null});const j=await api('k_zaloguj',{login,haslo:pw});if(!j.ok){const e=$('#err');if(e)e.textContent=j.blad||'Błąd';return}
+  if(j.stan!=='ok'){U={login,pw,stan:j.stan};LS.set('user',U);render();if(j.stan==='blokada')$('#err').textContent='Spedycja odrzuciła to konto.';return}
+  U={login,tok:j.tok,ses:j.ses||null,imie:j.kierowca&&j.kierowca.imie};LS.set('user',U);DATA={zlecenia:j.zlecenia||[],kierowca:j.kierowca||{},firma:j.firma||{}};LS.set('data',DATA);buzz();toast('Witaj, '+(U.imie||login));view='status';render();gpsStart();keepAwake();refresh()}
+ catch(e){const x=$('#err');if(x)x.textContent='Brak internetu – spróbuj za chwilę'}}
+function logout(ses){if(!ses&&F&&!DEMO()&&U&&U.ses){SB.u=F.s;SB.k=F.k;SB.ses=U.ses;SB.logout()}PQ=[];LS.set('pq',PQ);U=ses&&U?{login:U.login}:null;if(U)LS.set('user',U);else LS.del('user');Q=[];LS.set('queue',Q);render();if(ses)toast('Zaloguj się ponownie')}
+$$('.nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;$$('.nav button').forEach(x=>x.classList.toggle('on',x===b));render();window.scrollTo(0,0)});
+/* ---------- pokaz bez firmy ---------- */
+function demoApi(akcja,d){const S=LS.get('demoSrv',{konta:{},wiad:[]});let r={ok:true};const W=()=>S.wiad.map((w,i)=>({id:i+1,mine:!!w.mine,...w}));
+ if(akcja==='k_rejestruj'){S.konta[d.login]={h:d.haslo,imie:d.imie,stan:'czeka',t:Date.now()};r={ok:true,stan:'czeka'}}
+ else if(akcja==='k_zaloguj'){const k=S.konta[d.login];if(!k)r={ok:false,blad:'nie ma takiego konta (w pokazie załóż konto)'};else if(k.h!==d.haslo)r={ok:false,blad:'złe hasło'};
+  else{if(k.stan==='czeka'&&Date.now()-k.t>8000)k.stan='ok';r=k.stan!=='ok'?{ok:true,stan:k.stan}:{ok:true,stan:'ok',tok:'demo',...demoDane(k)}}}
+ else if(akcja==='k_dane'){if(!S.wiad.length)S.wiad.push({t:Date.now(),tekst:'Cześć! Masz nowe zlecenie ZL/2026/118 – załadunek jutro 8:00 w Poznaniu.',od:'Spedycja'});r={ok:true,...demoDane(S.konta[U.login]||{}),wiad:W()}}
+ else if(akcja==='k_wiad')r={ok:true,wiad:W()};
+ else if(akcja==='k_status'){if(d.typ==='zaladowany'&&!S.wiad.some(w=>(w.tekst||'').includes('Dzięki')))S.wiad.push({t:Date.now()+1,tekst:'Dzięki! Rozładunek jutro od 7:00, rampa 5. Wyślij proszę zdjęcie CMR.',od:'Spedycja'})}
+ else if(akcja==='k_wyslij'){S.wiad.push({t:Date.now(),tekst:d.tekst||'',foto:d.foto||'',rodzaj:d.rodzaj||'',mine:true,od:'Ja',czyt:true});
+  if(!S.wiad.some(w=>!w.mine&&w.t>Date.now()-60000))setTimeout(()=>{const X=LS.get('demoSrv',S);X.wiad.push({t:Date.now(),tekst:d.foto?'Dzięki, zdjęcie doszło 👍':'Ok, przyjąłem 👍',od:'Spedycja'});LS.set('demoSrv',X);chatOdswiez()},4000)}
+ else if(akcja==='k_podpisz')r={ok:true,m:{}};
+ else if(akcja==='k_przeczytane'){S.wiad.forEach(w=>w.czyt=true)}
+ LS.set('demoSrv',S);return Promise.resolve(r)}
+function demoDane(k){const d=new Date(),f=n=>new Date(d.getTime()+n*864e5).toISOString().slice(0,10);
+ return{kierowca:{imie:k.imie||'Kierowca',pojazd:'PO 4521K',naczepa:'PO 7781N'},firma:{nazwa:'Firma pokazowa',tel:'+48600000000'},
+  zlecenia:[{id:'d1',nr:'ZL/2026/118',status:2,zal:{adres:'ul. Głogowska 210, 60-104 Poznań',data:f(1),okno:'08:00–10:00',firma:'Mebel-Pol Sp. z o.o.',ref:'ZAL-4471'},roz:{adres:'Industriestraße 12, 12099 Berlin',data:f(2),okno:'07:00–12:00',firma:'Wohnwelt GmbH'},towar:'Meble na paletach, 33 pal.',waga:'18 t'},
+   {id:'d2',nr:'ZL/2026/121',status:2,zal:{adres:'Rheinallee 5, 55120 Mainz',data:f(3),okno:'13:00',firma:'Weinhaus AG'},roz:{adres:'ul. Fabryczna 3, 50-224 Wrocław',data:f(4),firma:'Hurt-Wino'},towar:'Wino w kartonach',waga:'12 t'}]}}
+/* ---------- pinezki (Google Maps / WhatsApp / współrzędne) ---------- */
+function pinOf(txt){txt=String(txt||'');let m=txt.match(/[@=?&q](?:=)?(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/)||txt.match(/(-?\d{1,2}\.\d{4,})\s*[, ]\s*(-?\d{1,3}\.\d{4,})/)||txt.match(/geo:(-?[\d.]+),(-?[\d.]+)/);
+ const link=(txt.match(/https?:\/\/[^\s]*(maps|goo\.gl|wa\.me|waze)[^\s]*/i)||[])[0]||'';if(m)return{lat:+m[1],lon:+m[2],link};if(link)return{link};return null}
+function pinHtml(p){if(!p)return'';const dest=p.lat!=null?p.lat+','+p.lon:'';const nav=dest?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+dest:p.link;
+ return`${dest?`<iframe src="https://maps.google.com/maps?q=${dest}&z=15&output=embed" style="width:100%;height:170px;border:0;border-radius:12px;margin-top:8px" loading="lazy" title="Pinezka"></iframe>`:''}
+  <div class="row" style="margin-top:8px"><button class="btn blue" data-go="${esc(nav)}">🧭 ${t('nav')}</button>${dest?`<button class="btn" data-go="https://waze.com/ul?ll=${dest}&navigate=yes">Waze</button>`:''}</div>`}
+/* ---------- odbiór z WhatsApp (Udostępnij → Spedycja Flota Kierowca) ---------- */
+(()=>{const q=new URLSearchParams(location.search);const txt=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join(' ').trim();
+ if(txt){const L=LS.get('shared',[]);L.push({t:Date.now(),tekst:txt,od:'Udostępnione (WhatsApp)',czyt:false,lok:1});LS.set('shared',L);history.replaceState(null,'',location.pathname);view='wiad';
+  setTimeout(()=>{$$('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==='wiad'));toast('📍 Zapisano pinezkę z WhatsApp')},300)}})();
+window.sfShare=function(txt){if(!txt)return;const L=LS.get('shared',[]);L.push({t:Date.now(),tekst:String(txt),od:'Udostępnione (WhatsApp)',czyt:false,lok:1});LS.set('shared',L);if(U&&U.tok){view='wiad';$$('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==='wiad'));render()}toast('📍 Zapisano pinezkę z WhatsApp')};
+/* ---------- start ---------- */
+(()=>{const h=new URLSearchParams(location.hash.slice(1)).get('kod');if(h&&!F){try{F=parseKod(h);LS.set('firma',F);history.replaceState(null,'',location.pathname)}catch(e){}}})();
+applyPref();render();if(U&&U.tok){gpsStart();keepAwake();refresh()}
+setInterval(()=>{if(U&&U.tok)refresh();else if(U&&U.stan==='czeka'&&U.pw&&F)tryLogin(U.login,U.pw)},30000);
+setInterval(()=>{if(U&&U.tok&&view==='wiad'&&!document.hidden)chatOdswiez();if(U&&U.tok&&PQ.length&&Date.now()-lastSend>P.gps*1000)wyslijTrase()},8000);
+setInterval(()=>{if(view==='status'&&U&&U.tok&&!document.querySelector('dialog[open]'))render()},60000);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
