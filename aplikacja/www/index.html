@@ -170,7 +170,7 @@ async function daneKier(p){const[zl,w]=await Promise.all([SB.get('zlecenia?selec
   zlecenia:(zl||[]).map(z=>({id:String(z.id),nr:z.nr,status:z.status,zal:z.zal||{},roz:z.roz||{},towar:z.towar||'',waga:z.waga||'',uwagi:z.uwagi||''})),wiad:w}}
 async function sbApi(a,d){
  if(a==='k_firma'){await SB.req('/auth/v1/settings',{auth:false});return{ok:true}}
- if(a==='k_rejestruj'){const r=await SB.signup(MAIL(d.login),d.haslo,{login:d.login,imie:d.imie,tel:d.tel,pojazd:d.auto,rola:'kierowca'});
+ if(a==='k_rejestruj'){const r=await SB.signup(MAIL(d.login),d.haslo,{login:d.login,imie:d.imie,tel:d.tel,pojazd:d.auto,rola:'kierowca',firma_kod:F.f||''});
   if(r&&r.user&&Array.isArray(r.user.identities)&&!r.user.identities.length)return{ok:false,blad:'Taki login już istnieje'};return{ok:true}}
  if(a==='k_zaloguj'){const ses=await SB.login(MAIL(d.login),d.haslo);const p=await prof();if(!p)return{ok:false,blad:'Brak profilu – uruchom plik SQL w Supabase'};
   if(p.rola!=='kierowca')return{ok:false,blad:'To konto spedytora – zaloguj się w panelu'};if(p.stan!=='ok')return{ok:true,stan:p.stan};return{ok:true,stan:'ok',tok:'sb',ses:SB.ses,...await daneKier(p)}}
@@ -188,7 +188,7 @@ function parseKod(k){k=String(k||'').trim();if(/SFK2-DEMO|SFK1-DEMO/.test(k))ret
  if(/SFK1-/.test(k)&&!/SFK2-/.test(k)){try{const j=JSON.parse(decodeURIComponent(escape(atob(k.match(/SFK1-([A-Za-z0-9+/=_-]+)/)[1]))));if(j.s&&j.k)return{s:j.s,k:j.k,n:j.n||'',t:j.t||''}}catch(e){}throw new Error('To stary kod. Poproś spedytora o nowy kod (zaczyna się od SFK2-)')}
  const m=k.match(/SFK2-[A-Za-z0-9+/=_-]+/);if(!m)throw new Error('To nie jest kod firmy (zaczyna się od SFK2-)');
  let j;try{j=JSON.parse(decodeURIComponent(escape(atob(m[0].slice(5).replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){throw new Error('Kod jest uszkodzony – skopiuj go jeszcze raz')}
- if(!j.s||!j.k)throw new Error('Kod jest niepełny');return{s:j.s,k:j.k,n:j.n||'',t:j.t||''}}
+ if(!j.s||!j.k)throw new Error('Kod jest niepełny');if(!j.f)throw new Error('To stary kod. Poproś spedytora o nowy kod firmy (z programu Spedycja Flota 2.1)');return{s:j.s,k:j.k,n:j.n||'',t:j.t||'',f:String(j.f)}}
 /* ---------- kolejka zgłoszeń (działa bez zasięgu) ---------- */
 async function flush(){while(Q.length){const e=Q[0];try{const j=await api('k_status',e);if(j.blad==='sesja')return logout(true);if(j.wiad)gotMsgs(j.wiad);Q.shift();LS.set('queue',Q)}catch(x){return}}}
 function setStatus(typ,uw=''){if(P.conf&&!confirm(t(ST[typ][1])+'?'))return;const ev={typ,zid:CUR.zid||actZid(),uw,lat:GPS.lat,lon:GPS.lon,spd:GPS.spd,t:Date.now(),auto:DATA.kierowca.pojazd||''};
