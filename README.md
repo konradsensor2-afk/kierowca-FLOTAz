@@ -6,7 +6,7 @@ Aplikacja na Androida dla kierowców: statusy pracy (jazda, pauza, załadunek, r
 
 👉 **[Pobierz aplikację SF Kierowca (APK)](https://github.com/konradsensor2-afk/kierowca-FLOTAz/raw/main/pobierz/SF_Kierowca.apk)**
 
-Wersja 2.0 · Android 7 lub nowszy
+Wersja 1.0 · Android 7 lub nowszy
 
 1. Otwórz link w telefonie – plik pobierze się sam.
 2. Zezwól na instalację z nieznanych źródeł.
