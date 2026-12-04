@@ -130,8 +130,8 @@ function ekranLogowania(msg){const reg=LSg('reg',false);
  $('#root').innerHTML=`<div class="login"><div style="display:flex;gap:12px;align-items:center;margin-bottom:18px"><div class="logo">${TRUCK}</div><div><h1 style="margin:0;font-size:20px">Spedycja Flota</h1><div class="mut">Panel kierowców – czat, zdjęcia, mapa</div></div></div>
  <div class="card"><div class="tabs"><button class="${reg?'':'on'}" data-t="0">Zaloguj</button><button class="${reg?'on':''}" data-t="1">Utwórz konto spedytora</button></div>
   <div ${reg?'hidden':''}><label>E-mail</label><input id="le" type="email" autocomplete="username" value="${esc(LSg('mail',''))}"><label>Hasło</label><input id="lh" type="password" autocomplete="current-password"><button class="btn red" style="width:100%" id="lok">Zaloguj</button></div>
-  <div ${reg?'':'hidden'}><label>Imię i nazwisko</label><input id="ri"><label>E-mail</label><input id="re" type="email"><label>Hasło (min. 6 znaków)</label><input id="rh" type="password" autocomplete="new-password">
-   <div class="mut" style="margin-bottom:10px;font-size:12px">Pierwsze konto spedytora dostaje dostęp od razu. Kolejne musi przyjąć pierwszy spedytor.</div><button class="btn red" style="width:100%" id="rok">Utwórz konto</button></div>
+  <div ${reg?'':'hidden'}><label>Imię i nazwisko</label><input id="ri"><label>Nazwa firmy</label><input id="rf"><label>Kod firmy – tylko gdy dołączasz do istniejącej firmy</label><input id="rfk" placeholder="zostaw puste przy nowej firmie"><label>E-mail</label><input id="re" type="email"><label>Hasło (min. 6 znaków)</label><input id="rh" type="password" autocomplete="new-password">
+   <div class="mut" style="margin-bottom:10px;font-size:12px">Nowa firma: konto działa od razu. Dołączasz do firmy: wpisz jej kod – przyjmie Cię spedytor tej firmy. Każda firma widzi tylko swoich kierowców.</div><button class="btn red" style="width:100%" id="rok">Utwórz konto</button></div>
   <div id="lerr" style="color:#f87171;margin-top:10px">${esc(msg||'')}</div></div>
  <details class="card"><summary class="mut" style="cursor:pointer">⚙️ Połączenie z Supabase</summary><br><label>Project URL</label><input id="cu" value="${esc(CFG.u)}"><label>Publishable key (anon)</label><input id="ck" value="${esc(CFG.k)}"><button class="btn" id="csave">Zapisz połączenie</button></details></div>`;
  $$('[data-t]').forEach(b=>b.onclick=()=>{LSs('reg',b.dataset.t==='1');ekranLogowania()});
@@ -141,12 +141,14 @@ function ekranLogowania(msg){const reg=LSg('reg',false);
   try{await SB.login(e,h);LSs('mail',e);start()}catch(x){err(x.offline?'Brak połączenia z Supabase – sprawdź internet i adres':x.message)}};
  $('#lh').onkeydown=e=>{if(e.key==='Enter')$('#lok').click()};
  $('#rok').onclick=async()=>{const i=$('#ri').value.trim(),e=$('#re').value.trim().toLowerCase(),h=$('#rh').value;if(i.length<3)return err('Wpisz imię i nazwisko');if(!/^\S+@\S+\.\S+$/.test(e))return err('Wpisz poprawny e-mail');if(h.length<6)return err('Hasło min. 6 znaków');
-  err('⏳ Zakładam konto…');try{await SB.signup(e,h,{rola:'spedytor',login:e,imie:i});await SB.login(e,h);LSs('mail',e);LSs('reg',false);start()}catch(x){err(x.offline?'Brak połączenia z Supabase':x.message)}}}
+  err('⏳ Zakładam konto…');try{await SB.signup(e,h,{rola:'spedytor',login:e,imie:i,firma_nazwa:$('#rf').value.trim(),firma_kod:$('#rfk').value.toUpperCase().replace(/[^A-Z0-9]/g,'')});await SB.login(e,h);LSs('mail',e);LSs('reg',false);start()}catch(x){err(x.offline?'Brak połączenia z Supabase':x.message)}}}
 async function start(){if(!SB.ses)return ekranLogowania();
  try{const r=await SB.get('profile?select=*&id=eq.'+SB.ses.user.id);ME=r&&r[0];
   if(!ME)return wyloguj('Brak profilu. Uruchom plik 1_Supabase_baza.sql w Supabase (SQL Editor) i załóż konto jeszcze raz.');
   if(ME.rola!=='spedytor')return wyloguj('To konto kierowcy – kierowca loguje się w aplikacji SF Kierowca.');
-  if(ME.stan!=='ok')return wyloguj('Konto spedytora czeka na akceptację przez głównego spedytora.');
+  if(ME.stan!=='ok')return wyloguj('Konto spedytora czeka na akceptację przez spedytora Twojej firmy.');
+  if(!ME.firma)return wyloguj('To konto nie jest przypisane do firmy (stara wersja). Załóż nowe konto spedytora.');
+  try{const f=await SB.get('firmy?select=kod,nazwa');window.SF_FK=f&&f[0]||null}catch(x){window.SF_FK=null}
   uklad();await odswiez();petla()}
  catch(x){if(x.sesja)return wyloguj('Zaloguj się ponownie');ekranLogowania(x.offline?'Brak połączenia z Supabase':x.message)}}
 async function wyloguj(msg){await SB.logout();LSs('ses',null);ME=null;MAP=null;ekranLogowania(msg)}
@@ -255,8 +257,8 @@ function wKierowcy(m){const L=K.slice().sort((a,b)=>(a.stan==='czeka'?0:1)-(b.st
  $$('[data-ed]').forEach(b=>b.onclick=async()=>{const k=kier(b.dataset.ed);const p=prompt('Nr rejestracyjny auta:',k.pojazd||'');if(p===null)return;const n=prompt('Nr rejestracyjny naczepy:',k.naczepa||'');if(n===null)return;
   try{await SB.upd('profile','id=eq.'+k.id,{pojazd:p.trim().toUpperCase(),naczepa:n.trim().toUpperCase()});await odswiez();wKierowcy(m)}catch(x){toast('❌ '+x.message)}})}
 /* kod firmy */
-function kodFirmy(){const j=JSON.stringify({s:CFG.u,k:CFG.k,n:CFG.firma||'',t:CFG.tel||''});return'SFK2-'+btoa(unescape(encodeURIComponent(j)))}
-function wKod(m){const kod=kodFirmy();const txt=`Cześć! Zainstaluj aplikację SF Kierowca i wklej ten kod firmy:\n\n${kod}\n\nPotem kliknij „Utwórz konto”. Przyjmę Cię w programie.`;
+function kodFirmy(){if(!window.SF_FK)return'(zaloguj się ponownie, żeby pobrać kod firmy)';const j=JSON.stringify({s:CFG.u,k:CFG.k,n:CFG.firma||'',t:CFG.tel||'',f:SF_FK.kod});return'SFK2-'+btoa(unescape(encodeURIComponent(j)))}
+function wKod(m){const kod=kodFirmy();const txt=`Cześć! Pobierz aplikację SF Kierowca (Android): https://github.com/konradsensor2-afk/flota-spedyja/raw/main/SF_Kierowca.apk\n\nPo instalacji wklej ten kod firmy:\n\n${kod}\n\nPotem kliknij „Utwórz konto”. Przyjmę Cię w programie.`;
  m.innerHTML=`<div class="card" style="max-width:760px"><h2>Kod firmy dla kierowców</h2><div class="g2"><div><label>Nazwa firmy (widzi kierowca)</label><input id="kf" value="${esc(CFG.firma)}"></div><div><label>Telefon do spedycji</label><input id="kt" value="${esc(CFG.tel)}" placeholder="+48…"></div></div>
   <div class="kod" id="kod">${esc(kod)}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn red" id="kc">📋 Kopiuj kod</button><a class="btn green" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt)}">Wyślij przez WhatsApp</a><button class="btn" id="kx">📋 Kopiuj wiadomość z instrukcją</button></div>
   <p class="mut">Kierowca: instaluje SF Kierowca → wkleja kod → „Utwórz konto”. Ty przyjmujesz go w zakładce 👥 Kierowcy.</p></div>
