@@ -1,0 +1,33 @@
+name: Przebuduj APK (podmiana strony aplikacji)
+on:
+  push:
+    branches: [budowa-apk]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Podmiana index.html w APK + zipalign
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
+          python3 - <<'PY'
+          import zipfile
+          src = zipfile.ZipFile("pobierz/SF_Kierowca.apk")
+          nowy = open("aplikacja/www/index.html", "rb").read()
+          with zipfile.ZipFile("unsigned.apk", "w") as out:
+              for i in src.infolist():
+                  n = i.filename
+                  if n.startswith("META-INF/") and (n.endswith((".SF", ".RSA", ".DSA", ".EC")) or n == "META-INF/MANIFEST.MF"):
+                      continue
+                  data = nowy if n == "assets/public/index.html" else src.read(n)
+                  zi = zipfile.ZipInfo(n, date_time=i.date_time); zi.compress_type = i.compress_type; zi.external_attr = i.external_attr
+                  out.writestr(zi, data)
+          print("OK")
+          PY
+          "$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
+          "$BT/zipalign" -c -p 4 aligned.apk && echo "wyrównane"
+          mkdir -p wynik && mv aligned.apk wynik/SF_Kierowca_niepodpisany.apk && cp "$BT/lib/apksigner.jar" wynik/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add wynik && git commit -m "APK do podpisania" && git push
